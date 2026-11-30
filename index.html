@@ -247,6 +247,88 @@ details p{line-height:1.55}
   .brand-name{font-size:1.68rem;letter-spacing:.055em}
   .brand-sub{font-size:.58rem;letter-spacing:.14em}
 }
+
+/* Desktop layout: просторная панель управления, мобильная версия без изменений */
+@media (min-width: 900px) {
+  body { min-height:100vh; }
+  main {
+    width:min(100% - 4rem, 1280px);
+    max-width:1280px;
+    padding:0 0 7rem;
+  }
+  .brand { padding:1.7rem 0 1.35rem; gap:1.1rem; }
+  .brand-mark { width:3.9rem; height:3.9rem; }
+  .brand-mark img { width:2.85rem; height:2.85rem; }
+  .brand-name { font-size:2.15rem; }
+  .brand-sub { font-size:.7rem; }
+  header { padding:.8rem 0; }
+  .mw { max-width:34rem; margin:0 auto; }
+  .month-trigger { font-size:1.12rem; }
+  .nv { width:2.65rem; height:2.65rem; }
+  #mo { flex-basis:2.9rem; width:2.9rem; height:2.9rem; }
+  #salaryView {
+    display:grid;
+    grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+    grid-template-areas:
+      "amount stats"
+      "amount stats"
+      "label stats"
+      "totals stats"
+      "report stats"
+      "alert stats"
+      "paytitle stats"
+      "pays stats"
+      "payform stats"
+      "ordertitle ordertitle"
+      "orders orders"
+      "datatitle datatitle"
+      "import export"
+      "backup restore"
+      "status status"
+      "install install";
+    column-gap:1.5rem;
+    align-items:start;
+    margin-top:1.15rem;
+  }
+  #sum { grid-area:amount; align-self:end; font-size:clamp(3.2rem,5vw,4.6rem); margin:.4rem 0 .25rem; }
+  #sum + .lb { grid-area:label; align-self:start; margin-bottom:.35rem; }
+  #salaryView > dl { grid-area:totals; margin-top:.4rem; }
+  #salaryView > .report-actions { grid-area:report; }
+  #salaryView > #pb { grid-area:alert; }
+  #salaryView > h2:nth-of-type(1) { grid-area:paytitle; margin-top:1.2rem; }
+  #pays { grid-area:pays; }
+  #salaryView > .pf { grid-area:payform; }
+  #salaryView > .stats-panel { grid-area:stats; margin:0; padding:1.1rem; border:1px solid #293943; border-radius:18px; background:linear-gradient(145deg,#141f25,#10171d); }
+  #salaryView > h2:nth-of-type(2) { grid-area:ordertitle; margin-top:2rem; padding-top:1.25rem; border-top:1px solid var(--ln); }
+  #ls { grid-area:orders; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+  #ls > .o { margin:0; }
+  #ls > .em { grid-column:1/-1; }
+  #salaryView > h2:nth-of-type(3) { grid-area:datatitle; margin-top:1.8rem; padding-top:1.25rem; border-top:1px solid var(--ln); }
+  #im { grid-area:import; }
+  #xl { grid-area:export; }
+  #bk { grid-area:backup; }
+  #rs { grid-area:restore; }
+  #xm { grid-area:status; }
+  #salaryView > .install-help { grid-area:install; }
+  #salaryView > #im,#salaryView > #xl,#salaryView > #bk,#salaryView > #rs { margin:.25rem 0; min-height:3.2rem; }
+  .stats-cards { gap:.8rem; }
+  .stat-card { padding:1rem; }
+  .stat-card strong { font-size:1.35rem; }
+  .chart-card { padding:1rem; }
+  .income-chart svg { max-height:250px; }
+  .fab { left:auto; right:max(2rem,calc((100vw - 1280px)/2)); bottom:2rem; width:17rem; max-width:17rem; }
+  .fab .pri { min-height:3.35rem; }
+  .sheet { display:flex; justify-content:center; padding:2rem; background:#05090dcc; backdrop-filter:blur(8px); }
+  .sheet[hidden] { display:none !important; }
+  .in { width:min(100%,820px); max-width:820px; margin:auto; padding:1.5rem 2rem 2rem; border:1px solid #2a3944; border-radius:20px; background:#0b0e12; box-shadow:0 24px 80px #0009; }
+  #reportView { max-width:1000px; padding:2rem 0 4rem; }
+  .report-card { padding:1.2rem 1.35rem; }
+}
+@media (min-width: 1200px) {
+  #ls { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #salaryView { column-gap:2rem; }
+}
+
 </style>
 </head>
 <body>
