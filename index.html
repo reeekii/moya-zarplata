@@ -520,7 +520,7 @@ function openForm(id){
   cur=id;delArmed=false;$('del').textContent='Удалить заказ-наряд';$('er').textContent='';
   const o=id?S.orders.find(x=>x.id===id):{no:'',d:M===ym(new Date())?today():M+'-01',month:M,c:'',i:[]};
   $('st').textContent=id?'Редактировать заказ-наряд':'Новый заказ-наряд';
-  const storedNo=String(o.no||'');const match=prefixState.items.find(x=>storedNo.startsWith(x+' '));if(match){setPrefix(match);$('no').value=storedNo.slice(match.length).trim()}else{$('no').value=storedNo;setPrefix(prefixState.selected)}closePrefixMenu();$('d').value=o.d;$('c').value=o.c;
+  const storedNo=String(o.no||'');const match=prefixState.items.find(x=>storedNo.startsWith(x+' '));if(match){setPrefix(match);$('no').value=storedNo.slice(match.length).trim()}else{$('no').value=storedNo;setPrefix(id?'':prefixState.selected)}closePrefixMenu();$('d').value=o.d;$('c').value=o.c;
   $('rows').innerHTML='';(o.i.length?o.i:[{n:'',p:null,r:25}]).forEach(addRow);
   const pr=prices();$('pl').innerHTML=Object.keys(pr).map(k=>`<option value="${e(k)}">`).join('');
   $('chips').innerHTML=PRE.map(a=>`<button type="button" data-n="${e(a[0])}">${e(a[0])}</button>`).join('');
