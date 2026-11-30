@@ -50,7 +50,7 @@ label{display:block;margin:.7rem 0 0;color:var(--mu);font-size:.88rem}
 .in input{width:100%;min-height:2.75rem;margin-top:.2rem;padding:.4rem .6rem;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .row{display:grid;grid-template-columns:1fr 4.4rem 2.75rem;gap:.4rem;padding:.7rem 0;border-bottom:1px solid var(--ln)}
-.number-field{display:flex;align-items:center;gap:.55rem;margin-top:.35rem;padding:0 .7rem;border:1px solid #2a3944;border-radius:10px;background:#111920}.number-field input{flex:1;min-width:0;margin:0!important;padding-left:0!important;border:0!important;background:transparent!important;box-shadow:none!important}.number-prefix{flex:none;color:#a6e6d8;font-weight:700;letter-spacing:.04em}.row .n{grid-column:1/-1}.row .rate-wrap{position:relative;min-width:0}.row .rate-wrap input{width:100%;padding-right:1.25rem}.row .rate-wrap:after{content:"%";position:absolute;right:.55rem;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none;font-size:.9rem}.row .x{border:0;background:none;font-size:1.4rem;color:var(--mu);cursor:pointer}
+.number-field{display:flex;align-items:center;gap:.55rem;margin-top:.35rem;padding:0 .7rem;border:1px solid #2a3944;border-radius:10px;background:#111920}.number-field>input{flex:1;min-width:0;margin:0!important;padding-left:0!important;border:0!important;background:transparent!important;box-shadow:none!important}.prefix-picker{position:relative;flex:none}.number-prefix{border:0;background:transparent;color:#a6e6d8;font:inherit;font-weight:700;letter-spacing:.04em;padding:.55rem 0;cursor:pointer;white-space:nowrap}.prefix-menu{position:absolute;z-index:30;top:calc(100% + .45rem);left:0;width:min(14rem,70vw);padding:.45rem;border:1px solid #344650;border-radius:12px;background:#172129;box-shadow:0 12px 30px #0008}.prefix-option,.prefix-add{display:block;width:100%;padding:.65rem .7rem;border:0;border-radius:8px;background:transparent;color:#e5efec;text-align:left;font:inherit;cursor:pointer}.prefix-option.selected{background:#21423e;color:#a6f0dc}.prefix-add{margin-top:.25rem;border-top:1px solid #344650;color:#9be2d1}.prefix-new{display:flex;gap:.35rem;margin-top:.45rem}.prefix-new input{min-width:0;flex:1;width:0;margin:0;padding:.4rem;border:1px solid #344650;border-radius:7px;background:#0d1419;color:var(--ink)}.prefix-new button{border:1px solid #55c7af;border-radius:7px;background:#21423e;color:#a6f0dc;padding:0 .55rem}.row .n{grid-column:1/-1}.row .rate-wrap{position:relative;min-width:0}.row .rate-wrap input{width:100%;padding-right:1.25rem}.row .rate-wrap:after{content:"%";position:absolute;right:.55rem;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none;font-size:.9rem}.row .x{border:0;background:none;font-size:1.4rem;color:var(--mu);cursor:pointer}
 .row .t{grid-column:1/-1;font-size:.88rem;color:var(--mu)}
 .row input{margin:0}
 .ch{display:flex;flex-wrap:wrap;gap:.4rem;margin:.9rem 0}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.4rem 0 1rem}.tab{min-height:2.7rem;border:1px solid var(--ln);border-radius:9px;background:var(--sf);color:var(--mu);font:inherit}.tab.active{background:var(--ac);border-color:var(--ac);color:var(--af);font-weight:600}
@@ -363,7 +363,7 @@ details p{line-height:1.55}
 
 <div class="sheet" id="sh" hidden><div class="in">
 <h2 id="st">Заказ-наряд</h2>
-<div class="g2"><label>№ заказ-наряда<span class="number-field"><span class="number-prefix">ЛЗН</span><input id="no" inputmode="numeric" placeholder="Номер"></span></label><label>Дата<input id="d" type="date"></label></div>
+<div class="g2"><label>№ заказ-наряда<div class="number-field"><div class="prefix-picker"><button class="number-prefix" id="prefixToggle" type="button" aria-expanded="false">— ▾</button><div class="prefix-menu" id="prefixMenu" hidden><div id="prefixOptions"></div><button class="prefix-add" id="prefixAdd" type="button">＋ Добавить слово</button><div class="prefix-new" id="prefixNew" hidden><input id="prefixInput" maxlength="24" placeholder="Введите слово"><button id="prefixSave" type="button">Сохранить</button></div></div></div><input id="no" inputmode="text" placeholder="Номер"></div></label><label>Дата<input id="d" type="date"></label></div>
 <label>Авто<input id="c" placeholder="Например, Haval F7"></label>
 <h2>Работы</h2>
 <div id="rows"></div>
@@ -386,7 +386,14 @@ const ym=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
 const today=()=>{const t=new Date();return ym(t)+'-'+String(t.getDate()).padStart(2,'0')};
 const PRE=[['Капот',10000],['Бампер',10000],['Крыло',10000],['Дверь',15000],['Крыша',15000],['Багажник',15000],['Фары',3000],['Стойки',2000],['Зеркала',4000],['Полировка',10000]];
 const dl={save:o=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.data]));a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return Promise.resolve()}};
-const K='zp-v1';let S=null,M=ym(new Date()),cur=null,delArmed=false;
+const K='zp-v1',PK='zp-order-prefixes-v1';let S=null,M=ym(new Date()),cur=null,delArmed=false;
+let prefixState={items:[],selected:''};
+try{const p=JSON.parse(localStorage.getItem(PK)||'{}');if(p&&Array.isArray(p.items))prefixState.items=p.items.filter(x=>typeof x==='string').slice(0,3);if(p&&typeof p.selected==='string')prefixState.selected=p.selected}catch(x){}
+if(prefixState.selected&&!prefixState.items.includes(prefixState.selected))prefixState.selected='';
+const savePrefixes=()=>{try{localStorage.setItem(PK,JSON.stringify(prefixState))}catch(x){}};
+const setPrefix=value=>{prefixState.selected=value;savePrefixes();$('prefixToggle').textContent=(value||'—')+' ▾';$('prefixOptions').innerHTML=prefixState.items.map(x=>'<button type="button" class="prefix-option'+(x===value?' selected':'')+'" data-prefix="'+e(x)+'">'+e(x)+'</button>').join('')};
+const drawPrefixMenu=()=>{setPrefix(prefixState.selected);$('prefixMenu').hidden=false;$('prefixToggle').setAttribute('aria-expanded','true')};
+const closePrefixMenu=()=>{$('prefixMenu').hidden=true;$('prefixToggle').setAttribute('aria-expanded','false');$('prefixNew').hidden=true;$('prefixInput').value=''};
 const orderMonth=o=>o.month||String(o.d||'').slice(0,7);
 try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
 if(!S||!Array.isArray(S.orders)){S={tax:0,orders:[],pays:[]}}
@@ -513,13 +520,18 @@ function openForm(id){
   cur=id;delArmed=false;$('del').textContent='Удалить заказ-наряд';$('er').textContent='';
   const o=id?S.orders.find(x=>x.id===id):{no:'',d:M===ym(new Date())?today():M+'-01',month:M,c:'',i:[]};
   $('st').textContent=id?'Редактировать заказ-наряд':'Новый заказ-наряд';
-  $('no').value=String(o.no||'').replace(/^ЛЗН\s*/i,'');$('d').value=o.d;$('c').value=o.c;
+  const storedNo=String(o.no||'');const match=prefixState.items.find(x=>storedNo.startsWith(x+' '));if(match){setPrefix(match);$('no').value=storedNo.slice(match.length).trim()}else{$('no').value=storedNo;setPrefix(prefixState.selected)}closePrefixMenu();$('d').value=o.d;$('c').value=o.c;
   $('rows').innerHTML='';(o.i.length?o.i:[{n:'',p:null,r:25}]).forEach(addRow);
   const pr=prices();$('pl').innerHTML=Object.keys(pr).map(k=>`<option value="${e(k)}">`).join('');
   $('chips').innerHTML=PRE.map(a=>`<button type="button" data-n="${e(a[0])}">${e(a[0])}</button>`).join('');
   $('del').hidden=!id;$('sh').hidden=false;$('sh').scrollTop=0;calc();
 }
-const closeForm=()=>{$('sh').hidden=true};
+const closeForm=()=>{$('sh').hidden=true;closePrefixMenu()};
+$('prefixToggle').onclick=()=>{$('prefixMenu').hidden?drawPrefixMenu():closePrefixMenu()};
+$('prefixOptions').onclick=ev=>{const b=ev.target.closest('[data-prefix]');if(!b)return;setPrefix(b.dataset.prefix);closePrefixMenu()};
+$('prefixAdd').onclick=()=>{$('prefixNew').hidden=false;$('prefixInput').focus()};
+$('prefixSave').onclick=()=>{const value=$('prefixInput').value.trim().replace(/\\s+/g,' ');if(!value)return;prefixState.items=[value,...prefixState.items.filter(x=>x.toLowerCase()!==value.toLowerCase())].slice(0,3);setPrefix(value);savePrefixes();$('prefixNew').hidden=true;$('prefixInput').value='';closePrefixMenu()};
+$('prefixInput').onkeydown=ev=>{if(ev.key==='Enter')$('prefixSave').click()};
 
 $('pv').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m-2,1));render()};
 $('mn').onclick=()=>toggleMonthPicker();
@@ -550,7 +562,8 @@ $('sv').onclick=()=>{
   if(items.some(i=>i.r<0)){$('er').textContent='Процент не может быть отрицательным.';return}
   const previous=cur?S.orders.find(x=>x.id===cur):null;
   const enteredNo=$('no').value.trim();
-  const o={id:cur||uid(),no:enteredNo?'ЛЗН '+enteredNo:'',d:$('d').value,month:previous&&previous.d===$('d').value?orderMonth(previous):$('d').value.slice(0,7),c:$('c').value.trim(),i:items};
+  const selectedPrefix=prefixState.selected;
+  const o={id:cur||uid(),no:enteredNo?(selectedPrefix?selectedPrefix+' ':'')+enteredNo:'',d:$('d').value,month:previous&&previous.d===$('d').value?orderMonth(previous):$('d').value.slice(0,7),c:$('c').value.trim(),i:items};
   const k=S.orders.findIndex(x=>x.id===cur);
   if(k<0)S.orders.push(o);else S.orders[k]=o;
   if(!save()){render();return}M=orderMonth(o);closeForm();render();
