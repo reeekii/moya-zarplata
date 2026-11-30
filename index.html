@@ -279,7 +279,7 @@ details p{line-height:1.55}
 <div class="stats-panel">
   <div class="stats-head"><div><h2>Статистика</h2><div class="lb">Динамика за 6 месяцев</div></div><span class="stats-period">6 МЕС.</span></div>
   <div class="stats-cards">
-    <div class="stat-card"><span>Среднее начисление</span><strong id="statAvg">0 ₽</strong><small>после НДС за месяц</small></div>
+    <div class="stat-card"><span>Среднее на руки</span><strong id="statAvg">0 ₽</strong><small>финальная сумма за месяц</small></div>
     <div class="stat-card"><span>Лучший месяц</span><strong id="statBest">—</strong><small id="statBestMonth">за выбранный период</small></div>
   </div>
   <div class="chart-card">
@@ -438,14 +438,15 @@ function renderStats(){
     const gross=orders.reduce((sum,o)=>sum+o.i.reduce((v,i)=>v+(i.p==null?0:Number(i.p)*Number(i.r||0)/100),0),0);
     const net=gross*(1-(Number(S.tax)||0)/100);
     const received=receivedForMonth(key);
+    const finalAmount=hasReceivedForMonth(key)?received:net;
     const date=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-1,1);
-    return {key,net,received,label:date.toLocaleDateString('ru-RU',{month:'short'}).replace('.','')};
+    return {key,net,received,finalAmount,label:date.toLocaleDateString('ru-RU',{month:'short'}).replace('.','')};
   });
-  const avg=data.reduce((s,x)=>s+x.net,0)/data.length;
-  const best=data.reduce((a,b)=>b.net>a.net?b:a,data[0]);
+  const avg=data.reduce((s,x)=>s+x.finalAmount,0)/data.length;
+  const best=data.reduce((a,b)=>b.finalAmount>a.finalAmount?b:a,data[0]);
   $('statAvg').textContent=f(avg);
-  $('statBest').textContent=best&&best.net>0?f(best.net):'—';
-  $('statBestMonth').textContent=best&&best.net>0?new Date(Number(best.key.slice(0,4)),Number(best.key.slice(5,7))-1,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}):'пока нет начислений';
+  $('statBest').textContent=best&&best.finalAmount>0?f(best.finalAmount):'—';
+  $('statBestMonth').textContent=best&&best.finalAmount>0?new Date(Number(best.key.slice(0,4)),Number(best.key.slice(5,7))-1,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}):'пока нет полученных сумм';
   const max=Math.max(1,...data.flatMap(x=>[x.net,x.received]));
   const top=Math.ceil(max/4/1000)*1000||1000;
   const ceiling=top*4;
