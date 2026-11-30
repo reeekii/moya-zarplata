@@ -1,0 +1,47 @@
+name: App checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          const inline = scripts.filter(m => !/\\bsrc\\s*=/.test(m[1])).map(m => m[2]);
+          if (!inline.length) throw new Error('Inline app script not found');
+          fs.writeFileSync('/tmp/nachislo-inline.js', inline.join('\\n;\\n'));
+          NODE
+          node --check /tmp/nachislo-inline.js
+          node --check sw.js
+
+      - name: Check DOM references and storage safety
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]);
+          const duplicates = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+          const refs = [...html.matchAll(/\\$\\(['"]([^'"]+)['"]\\)/g)].map(m => m[1]);
+          const missing = [...new Set(refs.filter(id => !ids.includes(id)))];
+          if (duplicates.length) throw new Error('Duplicate HTML ids: ' + duplicates.join(', '));
+          if (missing.length) throw new Error('Missing DOM ids: ' + missing.join(', '));
+          if (!html.includes("const K='zp-v1'")) throw new Error('Storage key changed unexpectedly');
+          console.log('DOM ids and storage key checks passed');
+          NODE
