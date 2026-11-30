@@ -50,7 +50,7 @@ label{display:block;margin:.7rem 0 0;color:var(--mu);font-size:.88rem}
 .in input{width:100%;min-height:2.75rem;margin-top:.2rem;padding:.4rem .6rem;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .row{display:grid;grid-template-columns:1fr 4.4rem 2.75rem;gap:.4rem;padding:.7rem 0;border-bottom:1px solid var(--ln)}
-.row .n{grid-column:1/-1}.row .x{border:0;background:none;font-size:1.4rem;color:var(--mu);cursor:pointer}
+.row .n{grid-column:1/-1}.row .rate-wrap{position:relative;min-width:0}.row .rate-wrap input{width:100%;padding-right:1.25rem}.row .rate-wrap:after{content:"%";position:absolute;right:.55rem;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none;font-size:.9rem}.row .x{border:0;background:none;font-size:1.4rem;color:var(--mu);cursor:pointer}
 .row .t{grid-column:1/-1;font-size:.88rem;color:var(--mu)}
 .row input{margin:0}
 .ch{display:flex;flex-wrap:wrap;gap:.4rem;margin:.9rem 0}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.4rem 0 1rem}.tab{min-height:2.7rem;border:1px solid var(--ln);border-radius:9px;background:var(--sf);color:var(--mu);font:inherit}.tab.active{background:var(--ac);border-color:var(--ac);color:var(--af);font-weight:600}
@@ -497,7 +497,7 @@ function render(){
 function prices(){const p={};PRE.forEach(a=>p[a[0]]=a[1]);S.orders.forEach(o=>o.i.forEach(i=>{if(i.n&&i.p)p[i.n]=i.p}));return p}
 function addRow(it){
   const r=document.createElement('div');r.className='row';
-  r.innerHTML=`<input class="n" list="pl" placeholder="Работа" value="${e(it.n)}"><input class="p" inputmode="decimal" placeholder="Цена (пусто = неизвестна)" value="${it.p==null?'':it.p}"><input class="r" inputmode="decimal" value="${it.r}" aria-label="Процент"><button class="x" type="button" aria-label="Убрать работу">×</button><span class="t"></span>`;
+  r.innerHTML=`<input class="n" list="pl" placeholder="Работа" value="${e(it.n)}"><input class="p" inputmode="decimal" placeholder="Цена (пусто = неизвестна)" value="${it.p==null?'':it.p}"><span class="rate-wrap"><input class="r" inputmode="decimal" value="${it.r}" aria-label="Процент"></span><button class="x" type="button" aria-label="Убрать работу">×</button><span class="t"></span>`;
   $('rows').appendChild(r);
 }
 function calc(){
