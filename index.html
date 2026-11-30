@@ -564,14 +564,25 @@ $('xf').onchange=async()=>{
       }
       if(head<0)continue;
       headerFound=true;
+      // Excel часто объединяет ячейки номера ЗН, даты и автомобиля на несколько строк услуг.
+      // SheetJS возвращает значения только в первой строке такого объединения,
+      // поэтому переносим последние заполненные реквизиты на следующие строки услуг.
+      let carryNo='',carryDate='',carryCar='';
       for(let ri=head+1;ri<matrix.length;ri++){
         const row=matrix[ri],get=k=>cols[k]===undefined?'':row[cols[k]];
+        if(row.every(v=>String(v==null?'':v).trim()==='')){carryNo='';carryDate='';carryCar='';continue}
         const service=String(get('service')||'').trim();
         const price=parsePrice(get('price')),earned=parseNum(get('earned'));
-        const date=parseDate(get('date'));
+        const rowDate=parseDate(get('date'));
+        const rowNo=String(get('no')==null?'':get('no')).trim().replace(/\.0$/,'');
+        const rowCar=String(get('car')||'').trim();
+        if(rowDate)carryDate=rowDate;
+        if(rowNo)carryNo=rowNo;
+        if(rowCar)carryCar=rowCar;
+        const date=rowDate||carryDate;
+        const no=rowNo||carryNo;
+        const car=rowCar||carryCar;
         if(!service||!date){skipped++;continue}
-        const no=String(get('no')==null?'':get('no')).trim().replace(/\.0$/,'');
-        const car=String(get('car')||'').trim();
         const percent=price!=null&&price>0&&earned!=null?earned/price*100:25;
         const item={n:service,p:price,r:percent};
         const key=[no.toLowerCase(),date,car.toLowerCase()].join('|');
