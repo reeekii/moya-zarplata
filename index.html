@@ -217,7 +217,8 @@ function openForm(id){
 }
 const closeForm=()=>{$('sh').hidden=true;$('hn').textContent=''};
 
-$('pv').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m-2,1));render()};\n$('jumpDate').value=today();\n$('jumpDate').onchange=()=>{if(!$('jumpDate').value)return;M=$('jumpDate').value.slice(0,7);render()};
+$('pv').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m-2,1));render()};
+$('jumpDate').value=today();\n$('jumpDate').onchange=()=>{if(!$('jumpDate').value)return;M=$('jumpDate').value.slice(0,7);render()};
 $('nx').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m,1));render()};
 $('add').onclick=()=>openForm(null);
 $('ls').onclick=ev=>{const a=ev.target.closest('.o');if(a)openForm(a.dataset.id)};
