@@ -188,6 +188,14 @@ details p{line-height:1.55}
 .report-note{margin:1rem 0;padding:.85rem;border:1px solid #66502d;border-radius:11px;background:#302719;color:#e7b86c;font-size:.84rem;line-height:1.5}
 #reportCopy{width:100%;margin-top:1rem}#reportStatus{min-height:1.4rem;color:#9eb8b1;font-size:.85rem;margin:.5rem 0}
 @media(min-width:600px){#reportView{padding-left:1.4rem;padding-right:1.4rem}}
+
+/* Рублёныч — редкая пасхалка */
+#moneyMascot{position:fixed;z-index:4;top:48vh;left:0;width:clamp(104px,27vw,148px);height:auto;opacity:0;pointer-events:none;user-select:none;filter:drop-shadow(0 10px 20px #0008);will-change:transform,opacity}
+#moneyMascot.fly-right{animation:mascotFlyRight 5.2s cubic-bezier(.35,.05,.6,1) both}
+#moneyMascot.fly-left{animation:mascotFlyLeft 5.2s cubic-bezier(.35,.05,.6,1) both}
+@keyframes mascotFlyRight{0%{opacity:0;transform:translate3d(-180px,13vh,0) rotate(-13deg) scale(.78)}9%{opacity:1}50%{transform:translate3d(48vw,-7vh,0) rotate(7deg) scale(1)}91%{opacity:1}100%{opacity:0;transform:translate3d(calc(100vw + 180px),-18vh,0) rotate(16deg) scale(.82)}}
+@keyframes mascotFlyLeft{0%{opacity:0;transform:translate3d(calc(100vw + 180px),-14vh,0) rotate(13deg) scale(.8)}9%{opacity:1}50%{transform:translate3d(38vw,8vh,0) rotate(-7deg) scale(1)}91%{opacity:1}100%{opacity:0;transform:translate3d(-180px,18vh,0) rotate(-16deg) scale(.82)}}
+@media(prefers-reduced-motion:reduce){#moneyMascot{display:none!important}}
 </style>
 </head>
 <body>
@@ -884,7 +892,33 @@ function initReportSharing(){
   return false;
 }
 
-if(!initReportSharing())render();
+if(!initReportSharing()){
+ render();
+ (function initMoneyMascot(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const mascot=document.createElement('img');
+  mascot.id='moneyMascot';mascot.src='./rublyonych.svg';mascot.alt='';mascot.setAttribute('aria-hidden','true');
+  document.body.appendChild(mascot);
+  let timer=null;
+  function schedule(){
+   const delay=300000+Math.random()*300000;
+   timer=setTimeout(()=>{
+    if(document.hidden){schedule();return}
+    mascot.classList.remove('fly-left','fly-right');
+    void mascot.offsetWidth;
+    mascot.classList.add(Math.random()<.5?'fly-left':'fly-right');
+   },delay);
+  }
+  mascot.addEventListener('animationend',()=>{
+   mascot.classList.remove('fly-left','fly-right');
+   schedule();
+  });
+  document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&timer===null)schedule();
+  });
+  schedule();
+ })();
+}
 </script>
 </body>
 </html>
