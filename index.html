@@ -534,7 +534,7 @@ $('xl').onclick=async()=>{
     const gr=k=>S.orders.filter(o=>orderMonth(o)===k).reduce((s,o)=>s+o.i.reduce((q,i)=>q+(i.p==null?0:i.p*i.r/100),0),0);
     const py=k=>S.pays.filter(p=>p.d.startsWith(k)).reduce((s,p)=>s+p.a,0);
     const rc=k=>S.received.filter(p=>p.d.startsWith(k)).reduce((s,p)=>s+p.a,0);
-    const ms=[...new Set([...S.orders.map(o=>orderMonth(o)),...S.pays,...S.received].map(x=>x.d.slice(0,7)))].sort();
+    const ms=[...new Set([...S.orders.map(o=>orderMonth(o)),...S.pays.map(x=>x.d.slice(0,7)),...S.received.map(x=>x.d.slice(0,7))])].sort();
     const T=[['Месяц','Начислено','НДС','Выдано','Осталось получить','Фактически получено']];
     ms.forEach(k=>{const a=gr(k),t=a*S.tax/100,v=py(k);T.push([k,a,t,v,a-t-v,rc(k)])});
     const W=[['Месяц','Заказ-наряд','Дата','Авто','Работа','Цена','%','Заработок']];
