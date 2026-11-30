@@ -64,9 +64,9 @@ label{display:block;margin:.7rem 0 0;color:var(--mu);font-size:.88rem}
 .pf input{width:100%;min-height:2.75rem;padding:.4rem .6rem;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink)}
 .pf .w{grid-column:1/-1}
 dd.bl{font-weight:600}
-.fab{display:grid;grid-template-columns:1fr auto;gap:.5rem}
-#ph{width:auto;padding:0 1.2rem}
-.toast{position:fixed;left:1rem;right:1rem;max-width:32rem;margin:0 auto;bottom:calc(5rem + env(safe-area-inset-bottom,0px));z-index:30;padding:.7rem .9rem;border-radius:10px;background:var(--ink);color:var(--bg);text-align:center}
+
+
+
 #im,#xl,#bk,#rs{width:100%;margin-top:.5rem}
 .mw{display:flex;align-items:center;gap:.55rem;min-width:0}.month-trigger{min-width:0;flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.05rem;font-weight:600;text-align:center;padding:.5rem .1rem;border-radius:8px;cursor:pointer;white-space:nowrap}#jumpDate{position:absolute;width:1px;height:1px;left:0;top:0;opacity:0;pointer-events:none}#mo{position:relative;z-index:12;flex:0 0 3.5rem;width:3.5rem;height:3.5rem;font-size:1.65rem;touch-action:manipulation}.menu{z-index:13;min-width:min(18rem,calc(100vw - 2rem));right:0}
 .menu{position:absolute;right:0;top:calc(100% - .2rem);z-index:6;min-width:16rem;background:var(--sf);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
@@ -313,13 +313,10 @@ details p{line-height:1.55}
 </footer>
 
 </main>
-<div class="fab"><button class="pri" id="add">Добавить заказ-наряд</button><button class="pri" id="ph" aria-label="Добавить заказ-наряд по фото">Фото</button></div>
-<input id="pi" type="file" accept="image/*" hidden>
-<div class="toast" id="ts" role="status" hidden></div>
+<div class="fab"><button class="pri" id="add">Добавить заказ-наряд</button></div>
 
 <div class="sheet" id="sh" hidden><div class="in">
 <h2 id="st">Заказ-наряд</h2>
-<p class="lb" id="hn"></p>
 <div class="g2"><label>№ заказ-наряда<input id="no" inputmode="numeric"></label><label>Дата<input id="d" type="date"></label></div>
 <label>Авто<input id="c" placeholder="Например, Haval F7"></label>
 <h2>Работы</h2>
@@ -710,55 +707,7 @@ $('rf').onchange=async()=>{
  $('rf').value='';
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const clean=j=>({no:String(j&&j.no||'').trim().slice(0,20),d:/^\d{4}-\d{2}-\d{2}$/.test(j&&j.d)?j.d:'',c:String(j&&j.c||'').trim().slice(0,40)});
-const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85)};im.onerror=no;im.src=u});
-$('ph').onclick=()=>$('pi').click();
-$('pi').onchange=async()=>{
-  const f=$('pi').files[0];$('pi').value='';if(!f)return;
-  const t=$('ts');t.textContent='Читаю фото…';t.hidden=false;
-  let r=null,err='';
-  try{r=await recognize(await shrink(f))}catch(x){err=x&&(x.code==='not_granted'||x.code==='declined')?'Распознавание не разрешено.':'Не удалось прочитать фото.'}
-  t.hidden=true;openForm(null);
-  if(r)$('hn').textContent=(r.no||r.d||r.c)?'Распознаны только номер, дата и автомобиль. Работы и суммы заполните вручную.':'Не удалось уверенно распознать реквизиты. Проверьте и заполните их вручную.';
-  else $('hn').textContent=(err||'Распознавание здесь недоступно.')+' Введите данные вручную.';
-  if(r){if(r.no)$('no').value=r.no;if(r.d)$('d').value=r.d;if(r.c)$('c').value=r.c; $('rows').innerHTML=''; addRow({n:'',p:null,r:25}); calc();}
-};
 const ld=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-async function recognize(b){
-  if(!window.Tesseract)await ld('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
-  const w=await Tesseract.createWorker('rus+eng');
-  let t='';
-  try{
-    await w.setParameters({tessedit_pageseg_mode:'6'});
-    t=(await w.recognize(b)).data.text||'';
-  }finally{await w.terminate()}
-  const lines=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  const head=lines.slice(0,12).join(' ');
-  // Number is normally printed in the document heading. OCR often confuses ЛЗН with Latin glyphs.
-  let digits='';
-  const nearHeading=head.match(/(?:заказ[\s\-]*наряд|з\s*\/\s*н|№|N[o°]?)[^\n]{0,55}?(\d{5,7})/i);
-  const anyHeading=head.match(/\b(\d{5,7})\b/);
-  digits=(nearHeading&&nearHeading[1])||(anyHeading&&anyHeading[1])||'';
-  let prefix='';
-  const pm=head.match(/([А-ЯA-ZЁ]{2,5})\s*[-–—]?\s*\d{5,7}/i);
-  if(pm)prefix=pm[1].toUpperCase().replace(/A/g,'А').replace(/B/g,'В').replace(/C/g,'С').replace(/E/g,'Е').replace(/H/g,'Н').replace(/K/g,'К').replace(/M/g,'М').replace(/O/g,'О').replace(/P/g,'Р').replace(/T/g,'Т').replace(/X/g,'Х');
-  if(digits && (!prefix || /^(MIBH|1311|I311)$/i.test(prefix)))prefix='ЛЗН';
-  const no=digits?(prefix?prefix+'-'+digits:digits):'';
-  // Prefer the date after «от» in the heading, then any printed date.
-  const dateText=head.match(/от\s*(\d{1,2})[.\-/\s](\d{1,2})[.\-/\s](\d{4})/i)||t.match(/\b(\d{1,2})[.\-/\s](\d{1,2})[.\-/\s](\d{4})\b/);
-  let d='';
-  if(dateText){const dd=String(dateText[1]).padStart(2,'0'),mm=String(dateText[2]).padStart(2,'0');d=dateText[3]+'-'+mm+'-'+dd;}
-  const field=(label)=>{
-    const re=new RegExp('(?:^|\\n)\\s*'+label+'\\s*[:：]?\\s*([^\\n]{1,45})','im');
-    const m=t.match(re);return m?m[1].replace(/[|]/g,' ').trim():'';
-  };
-  let make=field('Марка'),model=field('Модель');
-  // Avoid accidentally treating the next column or labels as a vehicle value.
-  if(/^(гос|пробег|цвет|vin|модель|марка)/i.test(make))make='';
-  if(/^(гос|пробег|цвет|vin|марка|модель)/i.test(model))model='';
-  const car=[make,model].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-  return clean({no,d,c:car});
-}
 
 function encodeReport(value){
   const bytes=new TextEncoder().encode(JSON.stringify(value));let binary='';
