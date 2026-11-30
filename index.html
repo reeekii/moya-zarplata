@@ -206,7 +206,7 @@ details p{line-height:1.55}
 <div><dt>Осталось получить</dt><dd class="bl" id="rm"></dd></div>
 <div><dt>Заказ-нарядов</dt><dd id="cn"></dd></div>
 </dl>
-<div class="report-actions"><button class="ghost" id="createReport" type="button">Создать отчёт для руководителя</button><p class="lb" id="reportCreateStatus" role="status"></p></div>
+<div class="report-actions"><button class="ghost" id="createReport" type="button">Отправить файл Excel</button><p class="lb" id="reportCreateStatus" role="status"></p></div>
 <div class="pb" id="pb" hidden></div>
 <h2>Выплаты</h2>
 <div id="pays"></div>
@@ -775,6 +775,43 @@ function reportTotals(data){
   data.orders.forEach(o=>o.i.forEach(i=>{const p=Number(i.p),r=Number(i.r);if(i.p!=null&&Number.isFinite(p)&&p>=0&&Number.isFinite(r)){base+=p;gross+=p*r/100}}));
   const tax=gross*(Number(data.tax)||0)/100;return {base,gross,tax,net:gross-tax};
 }
+async function sendReportExcel(data,status){
+  status.textContent='Готовлю Excel-файл…';
+  try{
+    if(!window.XLSX)await ld('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    if(!window.XLSX)throw new Error('xlsx_unavailable');
+    const monthDate=new Date(data.month+'-01T00:00:00');
+    const monthLabel=monthDate.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+    const rows=[['Заказ-наряд','Дата','Автомобиль','Работа','Цена, ₽','Процент, %','Начисление, ₽']];
+    data.orders.forEach(o=>{
+      const date=/^\\d{4}-\\d{2}-\\d{2}$/.test(o.d)?new Date(o.d+'T00:00:00').toLocaleDateString('ru-RU'):'';
+      let orderPrice=0,orderEarned=0;
+      o.i.forEach(it=>{
+        const price=it.p==null?0:Number(it.p),percent=Number(it.r)||0,earned=price*percent/100;
+        orderPrice+=price;orderEarned+=earned;
+        rows.push([o.no||'',date,o.c||'',it.n||'Работа',it.p==null?'':price,percent,earned]);
+      });
+      rows.push(['','','','ИТОГО ПО ЗАКАЗ-НАРЯДУ',orderPrice,'',orderEarned],[]);
+    });
+    const totals=reportTotals(data);
+    const summary=[['Показатель','Сумма'],['Месяц',monthLabel],['Количество заказ-нарядов',data.orders.length],['Сумма цен работ',totals.base],['Заработок по процентам',totals.gross],['НДС, %',Number(data.tax)||0],['НДС, ₽',totals.tax],['Итого после НДС',totals.net]];
+    const wb=XLSX.utils.book_new();
+    const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:14},{wch:24},{wch:34},{wch:14},{wch:13},{wch:18}];
+    const sumWs=XLSX.utils.aoa_to_sheet(summary);sumWs['!cols']=[{wch:30},{wch:22}];
+    XLSX.utils.book_append_sheet(wb,ws,'Заказ-наряды');XLSX.utils.book_append_sheet(wb,sumWs,'Итоги');
+    const filename='Nachislo_'+data.month+'_report.xlsx';
+    const bytes=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+    const file=new File([bytes],filename,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      status.textContent='Открываю меню отправки…';
+      try{await navigator.share({files:[file],title:'Отчёт НАЧИСЛО — '+monthLabel,text:'Отчёт за '+monthLabel});status.textContent='Файл передан в меню отправки.'}
+      catch(err){if(err&&err.name==='AbortError'){status.textContent='Отправка отменена.';return}throw err}
+    }else{
+      XLSX.writeFile(wb,filename);
+      status.textContent='Excel-файл скачан. Его можно прикрепить к сообщению.';
+    }
+  }catch(err){status.textContent='Не удалось подготовить Excel. Проверьте подключение к интернету и попробуйте ещё раз.'}
+}
 function updateReportTotals(data){
   const t=reportTotals(data);$('reportBase').textContent=f(t.base);$('reportGross').textContent=f(t.gross);
   $('reportTax').textContent='− '+f(t.tax);$('reportNet').textContent=f(t.net);
@@ -822,32 +859,6 @@ function renderSharedReport(data){
     list.appendChild(card);
   });
   updateReportTotals(safeData);
-  $('reportExcel').onclick=async()=>{
-    const status=$('reportStatus');status.textContent='Готовлю Excel-файл…';
-    try{
-      if(!window.XLSX)await ld('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
-      if(!window.XLSX)throw new Error('xlsx_unavailable');
-      const rows=[['Заказ-наряд','Дата','Автомобиль','Работа','Цена, ₽','Процент, %','Начисление, ₽']];
-      safeData.orders.forEach(o=>{
-        const date=/^\\d{4}-\\d{2}-\\d{2}$/.test(o.d)?new Date(o.d+'T00:00:00').toLocaleDateString('ru-RU'):'';
-        let orderPrice=0,orderEarned=0;
-        o.i.forEach(it=>{
-          const price=it.p==null?0:Number(it.p),percent=Number(it.r)||0,earned=price*percent/100;
-          orderPrice+=price;orderEarned+=earned;
-          rows.push([o.no||'',date,o.c||'',it.n||'Работа',it.p==null?'':price,percent,earned]);
-        });
-        rows.push(['','','','ИТОГО ПО ЗАКАЗ-НАРЯДУ',orderPrice,'',orderEarned],[]);
-      });
-      const totals=reportTotals(safeData);
-      const summary=[['Показатель','Сумма'],['Месяц',monthLabel],['Количество заказ-нарядов',safeData.orders.length],['Сумма цен работ',totals.base],['Заработок по процентам',totals.gross],['НДС, %',Number(safeData.tax)||0],['НДС, ₽',totals.tax],['Итого после НДС',totals.net]];
-      const wb=XLSX.utils.book_new();
-      const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:14},{wch:24},{wch:34},{wch:14},{wch:13},{wch:18}];
-      const sumWs=XLSX.utils.aoa_to_sheet(summary);sumWs['!cols']=[{wch:30},{wch:22}];
-      XLSX.utils.book_append_sheet(wb,ws,'Заказ-наряды');XLSX.utils.book_append_sheet(wb,sumWs,'Итоги');
-      XLSX.writeFile(wb,'Nachislo_'+safeData.month+'_report.xlsx');
-      status.textContent='Excel-файл подготовлен и скачан.';
-    }catch(err){status.textContent='Не удалось создать Excel. Проверьте подключение к интернету и попробуйте ещё раз.'}
-  };
   $('reportCopy').onclick=async()=>{
     const status=$('reportStatus');status.textContent='Готовлю ссылку…';
     try{await copyText(reportLink(safeData));status.textContent='Обновлённая ссылка скопирована. Отправьте её обратно.'}
@@ -869,14 +880,7 @@ function initReportSharing(){
     $('reportView').hidden=false;$('reportView').innerHTML='<div class="report-card"><h2>Не удалось открыть отчёт</h2><p class="report-muted">Ссылка повреждена или данные отчёта имеют неверный формат.</p></div>';
     return true;
   }
-  $('createReport').onclick=async()=>{
-    const status=$('reportCreateStatus');status.textContent='Создаю отдельную копию…';
-    try{
-      const link=reportLink(reportSnapshot());
-      if(link.length>30000){status.textContent='Отчёт слишком большой для одной ссылки. Попробуйте сократить число заказ-нарядов в месяце.';return}
-      await copyText(link);status.textContent='Ссылка скопирована. Отправьте её руководителю.';
-    }catch(x){status.textContent='Не удалось скопировать ссылку. Откройте приложение в обычном браузере и попробуйте ещё раз.'}
-  };
+  $('createReport').onclick=()=>sendReportExcel(reportSnapshot(),$('reportCreateStatus'));
   return false;
 }
 
