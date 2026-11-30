@@ -278,7 +278,7 @@ const $=id=>document.getElementById(id);
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f=n=>(Math.round(n*100)/100).toLocaleString('ru-RU')+' ₽';
 const nf=n=>(+n).toLocaleString('ru-RU');
-const num=v=>{v=String(v).replace(/\s/g,'').replace(',','.');return v===''||isNaN(v)?null:+v};
+const num=v=>{v=String(v==null?'':v).replace(/\s/g,'').replace(',','.');if(v===''||!Number.isFinite(Number(v)))return null;return Number(v)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const ym=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
 const today=()=>{const t=new Date();return ym(t)+'-'+String(t.getDate()).padStart(2,'0')};
@@ -289,7 +289,8 @@ try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
 if(!S||!Array.isArray(S.orders)){S={tax:0,orders:[],pays:[]}}
 if(!Array.isArray(S.pays))S.pays=[];
 if(!Array.isArray(S.received))S.received=[];
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}};
+if(!Number.isFinite(Number(S.tax)))S.tax=0;else S.tax=Math.min(100,Math.max(0,Number(S.tax)));
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));return true}catch(x){const m=$('xm');if(m)m.textContent='Не удалось сохранить данные. Освободите место в памяти браузера и сохраните резервную копию.';return false}};
 const dt=d=>new Date(d+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
 
 
@@ -365,17 +366,17 @@ function render(){
       const v=i.p*i.r/100;s+=v;
       return `<li><span>${e(i.n)}</span><b>${f(v)}</b><small>${nf(i.p)} × ${i.r}%</small></li>`}).join('');
     gross+=s;
-    return `<article class="o" data-id="${o.id}"><button class="oh"><span class="car">${e(o.c||'Без названия')}</span><span class="sm">${f(s)}</span><span class="mt"><span>${dt(o.d)}</span>${o.no?`<span>№ ${e(o.no)}</span>`:''}</span></button><ul>${li}</ul></article>`}).join('');
+    return `<article class="o" data-id="${e(o.id)}"><button class="oh"><span class="car">${e(o.c||'Без названия')}</span><span class="sm">${f(s)}</span><span class="mt"><span>${dt(o.d)}</span>${o.no?`<span>№ ${e(o.no)}</span>`:''}</span></button><ul>${li}</ul></article>`}).join('');
   const tax=gross*S.tax/100;
   const ps=S.pays.filter(p=>p.d.startsWith(M)).sort((a,b)=>b.d.localeCompare(a.d));
   const rs=S.received.filter(p=>p.d.startsWith(M)).sort((a,b)=>b.d.localeCompare(a.d));
-  const receivedTotal=rs.reduce((s,p)=>s+p.a,0);
+  const receivedTotal=rs.reduce((s,p)=>s+(Number(p.a)||0),0);
   $('receivedSum').textContent=f(receivedTotal);$('receivedCount').textContent=rs.length;
   $('receivedList').innerHTML=rs.map(p=>'<div class="pyl"><span>'+dt(p.d)+'</span><span>'+e(p.n||'Получено')+'</span><b>'+f(p.a)+'</b><button class="x" data-id="'+e(p.id)+'" aria-label="Удалить запись">×</button></div>').join('')||'<p class="em">Пока нет записей о полученных суммах.</p>';
   if($('receivedDate').dataset.m!==M){$('receivedDate').value=M===ym(new Date())?today():M+'-01';$('receivedDate').dataset.m=M}
-  const paid=ps.reduce((s,p)=>s+p.a,0);
+  const paid=ps.reduce((s,p)=>s+(Number(p.a)||0),0);
   $('pdv').textContent=f(paid);$('rm').textContent=f(gross-tax-paid);
-  $('pays').innerHTML=ps.map(p=>`<div class="pyl"><span>${dt(p.d)}</span><span>${e(p.n||'Выплата')}</span><b>${f(p.a)}</b><button class="x" data-id="${p.id}" aria-label="Удалить выплату">×</button></div>`).join('')||'<p class="em">Выплат пока нет.</p>';
+  $('pays').innerHTML=ps.map(p=>`<div class="pyl"><span>${dt(p.d)}</span><span>${e(p.n||'Выплата')}</span><b>${f(p.a)}</b><button class="x" data-id="${e(p.id)}" aria-label="Удалить выплату">×</button></div>`).join('')||'<p class="em">Выплат пока нет.</p>';
   if($('pd').dataset.m!==M){$('pd').value=M===ym(new Date())?today():M+'-01';$('pd').dataset.m=M}
   $('sum').textContent=f(gross-tax);$('gr').textContent=f(gross);$('tv').textContent=tax?'− '+f(tax):'0 ₽';$('cn').textContent=os.length;
   $('tax').value=S.tax||'';$('tax').placeholder='0';
@@ -587,13 +588,13 @@ $('xf').onchange=async()=>{
       let target=existing.get(orderKey(incoming));
       if(!target){target={...incoming,i:[]};S.orders.push(target);existing.set(orderKey(target),target);ordersAdded++}
       for(const item of incoming.i){
-        const duplicate=target.i.some(x=>String(x.n||'').trim().toLowerCase()===item.n.trim().toLowerCase()&&Number(x.p)===Number(item.p)&&Math.abs(Number(x.r||25)-Number(item.r||25))<0.001);
+        const duplicate=target.i.some(x=>String(x.n||'').trim().toLowerCase()===item.n.trim().toLowerCase()&&Number(x.p)===Number(item.p)&&Math.abs(Number(x.r??25)-Number(item.r??25))<0.001);
         if(duplicate){duplicates++;continue}
         target.i.push(item);itemsAdded++;
       }
     }
     if(itemsAdded===0&&ordersAdded===0){status.textContent='Все строки из файла уже есть в приложении. Повторно ничего не добавлял.';return}
-    save();
+    if(!save()){render();return}
     const latest=[...grouped.values()].map(o=>o.d).sort().pop();if(latest)M=latest.slice(0,7);
     render();
     status.textContent='Импорт завершён: добавлено заказ-нарядов — '+ordersAdded+', работ — '+itemsAdded+'. Пропущено строк — '+skipped+', совпадений пропущено — '+duplicates+'.';
@@ -602,7 +603,39 @@ $('xf').onchange=async()=>{
 
 $('bk').onclick=()=>{dl.save({filename:'zarplata_'+today()+'.json',data:JSON.stringify(S)});$('xm').textContent='Копия сохранена.'};
 $('rs').onclick=()=>$('rf').click();
-$('rf').onchange=async()=>{const f=$('rf').files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.orders))throw 0;j.pays=Array.isArray(j.pays)?j.pays:[];j.received=Array.isArray(j.received)?j.received:[];j.tax=+j.tax||0;S=j;save();render();$('xm').textContent='Данные загружены.'}catch(x){$('xm').textContent='Файл не подошёл.'}$('rf').value=''};
+const validISODate=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v};
+function validateBackup(j){
+ if(!j||typeof j!=='object'||!Array.isArray(j.orders))throw new Error('Неверная структура файла');
+ const tax=j.tax==null?0:Number(j.tax);
+ if(!Number.isFinite(tax)||tax<0||tax>100)throw new Error('Некорректное значение НДС');
+ const orders=j.orders.map(o=>{
+  if(!o||typeof o!=='object'||!validISODate(o.d)||!Array.isArray(o.i))throw new Error('Некорректный заказ-наряд');
+  const items=o.i.map(i=>{
+   if(!i||typeof i!=='object')throw new Error('Некорректная работа');
+   const p=i.p==null?null:Number(i.p),r=i.r==null?25:Number(i.r);
+   if((p!==null&&(!Number.isFinite(p)||p<0))||!Number.isFinite(r))throw new Error('Некорректная цена или процент');
+   return {...i,n:String(i.n==null?'':i.n),p,r};
+  });
+  return {...o,id:String(o.id||uid()),no:String(o.no||''),d:o.d,c:String(o.c||''),i:items};
+ });
+ const rows=(list,type)=>(Array.isArray(list)?list:[]).map(p=>{
+  if(!p||typeof p!=='object'||!validISODate(p.d))throw new Error('Некорректная запись: '+type);
+  const a=Number(p.a);
+  if(!Number.isFinite(a)||a<0)throw new Error('Некорректная сумма: '+type);
+  return {...p,id:String(p.id||uid()),d:p.d,a,n:String(p.n||'')};
+ });
+ return {...j,tax,orders,pays:rows(j.pays,'выплата'),received:rows(j.received,'полученная сумма')};
+}
+$('rf').onchange=async()=>{
+ const file=$('rf').files[0];if(!file)return;
+ try{
+  const j=validateBackup(JSON.parse(await file.text()));
+  const previous=S;S=j;
+  if(!save()){S=previous;render();return}
+  render();$('xm').textContent='Данные загружены.';
+ }catch(x){$('xm').textContent='Файл не подошёл: '+(x&&x.message?x.message:'проверьте структуру данных.')}
+ $('rf').value='';
+};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const clean=j=>({no:String(j&&j.no||'').trim().slice(0,20),d:/^\d{4}-\d{2}-\d{2}$/.test(j&&j.d)?j.d:'',c:String(j&&j.c||'').trim().slice(0,40)});
 const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85)};im.onerror=no;im.src=u});
