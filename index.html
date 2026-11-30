@@ -587,17 +587,14 @@ $('xl').onclick=async()=>{
   const m=$('xm');m.textContent='';
   try{
     const gr=k=>S.orders.filter(o=>orderMonth(o)===k).reduce((s,o)=>s+o.i.reduce((q,i)=>q+(i.p==null?0:i.p*i.r/100),0),0);
-    const py=k=>S.pays.filter(p=>p.d.startsWith(k)).reduce((s,p)=>s+p.a,0);
-    const ms=[...new Set([...S.orders.map(o=>orderMonth(o)),...S.pays.map(x=>x.d.slice(0,7))])].sort();
-    const T=[['Месяц','Начислено','НДС','Выдано','Осталось получить','Получено сверх остатка']];
-    ms.forEach(k=>{const a=gr(k),t=a*S.tax/100,v=py(k),net=a-t;T.push([k,a,t,v,Math.max(0,net-v),Math.max(0,v-net)])});
+    const ms=[...new Set(S.orders.map(o=>orderMonth(o)))].sort();
+    const T=[['Месяц','Начислено','НДС']];
+    ms.forEach(k=>{const a=gr(k),t=a*S.tax/100;T.push([k,a,t])});
     const W=[['Месяц','Заказ-наряд','Дата','Авто','Работа','Цена','%','Заработок']];
     [...S.orders].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>o.i.forEach(i=>W.push([orderMonth(o),o.no,o.d,o.c,i.n,i.p,i.r,i.p==null?null:i.p*i.r/100])));
-    const P=[['Дата','Комментарий','Сумма']];
-    [...S.pays].sort((a,b)=>a.d.localeCompare(b.d)).forEach(p=>P.push([p.d,p.n,p.a]));
-    if(typeof XLSX==='undefined'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';await dl.save({filename:'Зарплата_'+today()+'.csv',data:'\ufeff'+[...T,[],...W,[],...P,[],...R].map(r=>r.map(q).join(';')).join('\r\n')});m.textContent='Таблица сохранена (CSV).';return}
+    if(typeof XLSX==='undefined'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';await dl.save({filename:'Зарплата_'+today()+'.csv',data:'\ufeff'+[...T,[],...W].map(r=>r.map(q).join(';')).join('\r\n')});m.textContent='Таблица сохранена (CSV).';return}
     const wb=XLSX.utils.book_new();
-    [['Итоги',T],['Работы',W],['Выплаты',P]].forEach(([n,a])=>{const s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,s,n)});
+    [['Итоги',T],['Работы',W]].forEach(([n,a])=>{const s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,s,n)});
     await dl.save({filename:'Зарплата_'+today()+'.xlsx',data:XLSX.write(wb,{type:'array',bookType:'xlsx'})});
     m.textContent='Таблица сохранена.';
   }catch(x){
