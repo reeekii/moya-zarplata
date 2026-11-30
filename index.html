@@ -74,10 +74,66 @@ dd.bl{font-weight:600}
 details{margin-top:.8rem;color:var(--mu);font-size:.93rem}
 summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* Premium dark interface */
+:root{--bg:#0b0e12;--sf:#131920;--ink:#edf2f7;--mu:#8995a3;--ln:#26313c;--ac:#5bc6b0;--af:#071511;--wn:#e7b86c;--wb:#302719;--dg:#ff817c;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e12;--sf:#131920;--ink:#edf2f7;--mu:#8995a3;--ln:#26313c;--ac:#5bc6b0;--af:#071511;--wn:#e7b86c;--wb:#302719;--dg:#ff817c;color-scheme:dark}}
+body{background:radial-gradient(ellipse at 50% -18%,#1b3032 0,transparent 46%),var(--bg);letter-spacing:.005em}
+body::before{background:var(--bg)}
+main{max-width:37rem;padding-left:1.15rem;padding-right:1.15rem}
+.brand{display:flex;align-items:center;gap:.75rem;padding:1.15rem 0 .45rem}
+.brand-mark{width:2.55rem;height:2.55rem;flex:none;display:grid;place-items:center;border:1px solid #31534f;border-radius:12px;background:linear-gradient(145deg,#1b3332,#111b20);box-shadow:0 5px 20px #0005}
+.brand-name{font-size:.98rem;font-weight:700;letter-spacing:.13em}
+.brand-sub{font-size:.66rem;color:var(--mu);letter-spacing:.16em;margin-top:.12rem}
+header{background:#0b0e12eF;backdrop-filter:blur(16px);padding:.55rem 0;border-bottom:1px solid #26313c80}
+.nv{background:var(--sf);border-color:var(--ln);color:var(--ink)}
+.month-trigger{color:var(--ink)}
+.big{font-size:clamp(2.6rem,11vw,3.35rem);font-weight:650;letter-spacing:-.055em;margin:.9rem 0 .22rem;color:#f2f7f8}
+.lb{font-size:.9rem;color:var(--mu)}
+dl{background:linear-gradient(145deg,#151e25,#11171d);border:1px solid var(--ln);border-radius:16px;padding:.35rem .9rem;margin-top:1.2rem}
+dl div{padding:.75rem 0;border-bottom:1px solid #26313c}
+dl div:last-child{border-bottom:0}
+dt{color:#9aa7b4}dd{font-weight:600}
+#tax{background:#0d1419;border-color:#34434e;color:var(--ink)}
+h2{font-size:1.02rem;letter-spacing:.015em;margin:1.65rem 0 .65rem}
+.o{background:linear-gradient(145deg,#172129,#121920);border:1px solid #2a3943;border-radius:14px;box-shadow:0 7px 22px #0002}
+.oh{padding:.9rem .95rem .6rem}
+.car{font-weight:650}.sm{color:#a7e6d8}
+ul{padding:0 .95rem .65rem}
+li{border-color:#26333d}
+.fab{max-width:35rem;left:1rem;right:1rem}
+.pri{background:linear-gradient(135deg,#70d8c1,#43b59e);border-color:#55c7af;color:#071713;box-shadow:0 7px 22px #45b99d25;font-weight:700}
+.pri:active{transform:translateY(1px)}
+.ghost,.dg{background:#151e25;border-color:#2b3944;color:var(--ink)}
+.sheet{background:#0b0e12}
+.in input,.pf input{background:#111920;border-color:#2a3944;color:var(--ink);border-radius:10px}
+.row{border-color:#26333d}
+.row .x{color:#9ba8b5}
+.ch button{background:#141e24;border-color:#2c3b44;color:#c5d4dc}
+.tabs{gap:.5rem;margin:.75rem 0 1.15rem}
+.tab{background:#121920;border-color:#293741;color:#a1adb8;border-radius:11px}
+.tab.active{background:#1b3b37;border-color:#397e70;color:#b9f1e4}
+.pb{border:1px solid #66502d;border-radius:12px}
+.pyl{border-color:#26333d}
+.toast{background:#d9f6ed;color:#10221d}
+details{border:1px solid #283640;border-radius:12px;padding:.05rem .85rem;margin:.6rem 0;background:#11181e}
+summary{font-weight:550;color:#d4e0e5}
+details p{line-height:1.55}
+.brand-footer{margin:2.2rem 0 1rem;padding:1rem 0 1.2rem;border-top:1px solid var(--ln);color:var(--mu);font-size:.85rem}
+.brand-footer strong{color:var(--ink);font-weight:600}
+.brand-footer a{color:#80d9c6;text-decoration:none}
+.legal{margin-top:.8rem}
+.legal details{background:#10171d}
+.legal p,.legal li{font-size:.85rem;color:#aab6c0;line-height:1.6}
+.legal ul{padding-left:1.15rem;list-style:disc}
+.legal li{display:list-item;border:0;padding:.12rem 0}
+@media(min-width:600px){main{padding-left:1.4rem;padding-right:1.4rem}.brand{padding-top:1.4rem}}
+
 </style>
 </head>
 <body>
 <main>
+<div class="brand" aria-label="Моя зарплата"><div class="brand-mark"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 23.5V8.5h11.2c3.5 0 5.8 1.8 5.8 4.7 0 2.8-2.3 4.6-5.8 4.6H12" stroke="#8BE0CD" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18v5.5M18.5 23.5h6" stroke="#8BE0CD" stroke-width="2.1" stroke-linecap="round"/><circle cx="24.8" cy="8" r="2" fill="#8BE0CD"/></svg></div><div><div class="brand-name">МОЯ ЗАРПЛАТА</div><div class="brand-sub">ЛИЧНЫЙ УЧЁТ ДОХОДА</div></div></div>
 <header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><button id="mn" class="month-trigger" type="button" aria-label="Выбрать месяц"></button><button class="nv" id="nx" aria-label="Следующий месяц">›</button><input id="jumpDate" type="month" aria-label="Выбрать месяц" tabindex="-1"></div><button class="nv" id="mo" type="button" aria-label="Открыть меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
 <nav class="tabs"><button class="tab active" id="tabSalary" type="button">Зарплата</button><button class="tab" id="tabReceived" type="button">Итог полученный</button></nav>
 <section id="salaryView">
@@ -113,6 +169,45 @@ summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center}
 <dl><div><dt>Записей</dt><dd id="receivedCount">0</dd></div></dl><div id="receivedList"></div>
 <div class="pf"><input id="receivedAmount" inputmode="decimal" placeholder="Получено, ₽" aria-label="Фактически полученная сумма"><input id="receivedDate" type="date" aria-label="Дата получения"><input class="w" id="receivedNote" placeholder="Комментарий" aria-label="Комментарий"><button class="pri w" id="receivedAdd" type="button">Добавить полученную сумму</button></div>
 </section>
+
+<footer class="brand-footer">
+  <div><strong>МОЯ ЗАРПЛАТА</strong> · личный инструмент учёта</div>
+  <p>Разработчик: <strong>Вадим Ромашов</strong></p>
+  <p>Вопросы, предложения и сообщения об ошибках: <a href="mailto:roma6hov@gmail.com">roma6hov@gmail.com</a></p>
+  <div class="legal">
+    <details><summary>Правила использования</summary>
+      <p>Приложение предназначено для личного учёта выполненных работ, начислений, выплат, налоговых удержаний и фактически полученных сумм.</p>
+      <ul>
+        <li>Проверяйте введённые даты, суммы, проценты и данные заказ-нарядов.</li>
+        <li>При импорте Excel внимательно проверяйте результат: названия столбцов и формат исходного файла влияют на распознавание данных.</li>
+        <li>Не используйте приложение как единственный источник бухгалтерской, налоговой или юридически значимой отчётности.</li>
+        <li>Регулярно сохраняйте резервную копию данных и храните её в надёжном месте.</li>
+        <li>Не вводите пароли, банковские реквизиты и другие сведения, которые не нужны для учёта.</li>
+      </ul>
+    </details>
+    <details><summary>Условия пользования</summary>
+      <p>Приложение предоставляется для использования «как есть» и без гарантии бесперебойной работы, абсолютной точности расчётов или совместимости со всеми файлами и устройствами.</p>
+      <p>Пользователь самостоятельно отвечает за корректность внесённых данных, проверку результатов расчётов, сохранность устройства и резервных копий. Разработчик не несёт ответственности за потери данных, возникшие из-за удаления данных браузера, очистки памяти, сбоя устройства, действий пользователя или иных обстоятельств вне разумного контроля разработчика.</p>
+      <p>Функции приложения и интерфейс могут изменяться, дополняться или временно становиться недоступными. Использование приложения означает согласие с настоящими условиями. Если вы не согласны с ними, прекратите использование приложения.</p>
+    </details>
+    <details><summary>Пользовательское соглашение</summary>
+      <p><strong>1. Общие положения.</strong> Настоящее соглашение регулирует использование приложения «Моя зарплата» (далее — Приложение). Разработчик — Вадим Ромашов. Контакт для связи: roma6hov@gmail.com.</p>
+      <p><strong>2. Назначение.</strong> Приложение является вспомогательным инструментом для самостоятельного ведения учёта. Оно не является бухгалтерской, банковской, налоговой или платёжной системой и не заменяет консультацию профильного специалиста.</p>
+      <p><strong>3. Данные пользователя.</strong> Записи приложения сохраняются в локальном хранилище браузера на устройстве пользователя. Разработчик не получает автоматически доступ к внесённым суммам и записям. При удалении данных браузера, смене устройства или браузера данные могут стать недоступны. Для переноса и восстановления используйте экспорт и резервную копию.</p>
+      <p><strong>4. Импорт и экспорт.</strong> Пользователь отвечает за наличие законных оснований для обработки загружаемых файлов и за проверку корректности импортированных и экспортированных сведений. Импорт может не распознать отдельные строки или форматы таблиц.</p>
+      <p><strong>5. Ответственность.</strong> Все расчёты носят информационный характер. Перед принятием финансовых, налоговых или иных значимых решений пользователь обязан самостоятельно проверить результат. В пределах, допускаемых применимым законодательством, разработчик не отвечает за косвенные убытки, упущенную выгоду и последствия использования неверных или неполных данных.</p>
+      <p><strong>6. Изменения и связь.</strong> Разработчик вправе обновлять Приложение и настоящее соглашение. Предложения, вопросы и сообщения об ошибках можно направлять на <a href="mailto:roma6hov@gmail.com">roma6hov@gmail.com</a>.</p>
+      <p><strong>7. Принятие условий.</strong> Продолжая пользоваться Приложением, пользователь подтверждает, что ознакомился с условиями и принимает их.</p>
+      <p>Дата редакции: 30 ноября 2026 года.</p>
+    </details>
+    <details><summary>Конфиденциальность и данные</summary>
+      <p>Основные пользовательские записи хранятся локально в браузере на вашем устройстве. Не передавайте устройство и резервные копии посторонним. Для импорта Excel используется библиотека SheetJS, загружаемая с CDN; для отдельных дополнительных функций могут использоваться внешние библиотеки. Поэтому для загрузки этих компонентов может требоваться подключение к интернету. Не загружайте конфиденциальные документы, если не уверены в их содержимом и происхождении.</p>
+      <p>По вопросам работы приложения и обработки данных: <a href="mailto:roma6hov@gmail.com">roma6hov@gmail.com</a>.</p>
+    </details>
+  </div>
+  <p>© 2026 «Моя зарплата»</p>
+</footer>
+
 </main>
 <div class="fab"><button class="pri" id="add">Добавить заказ-наряд</button><button class="pri" id="ph" aria-label="Добавить заказ-наряд по фото">Фото</button></div>
 <input id="pi" type="file" accept="image/*" hidden>
