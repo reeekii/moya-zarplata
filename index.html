@@ -150,7 +150,9 @@ details p{line-height:1.55}
 
 
 .mw{position:relative}
-.month-picker{position:absolute;z-index:20;top:calc(100% + .35rem);left:50%;transform:translateX(-50%);width:min(19rem,calc(100vw - 2.5rem));padding:.85rem;border:1px solid #344650;border-radius:16px;background:#172129;box-shadow:0 14px 36px #0009}
+.month-picker[hidden]{display:none!important}
+.month-picker:not([hidden]){display:block}
+.month-picker{position:absolute;z-index:1000;top:calc(100% + .35rem);left:50%;transform:translateX(-50%);width:min(19rem,calc(100vw - 2.5rem));padding:.85rem;border:1px solid #344650;border-radius:16px;background:#172129;box-shadow:0 14px 36px #0009}
 .month-picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
 .month-picker-head strong{font-size:1rem;color:#e8f4f0}
 .month-picker-head button{width:2.1rem;height:2.1rem;border:1px solid #344650;border-radius:9px;background:#202d35;color:#dce9e5;font-size:1.2rem}
@@ -234,7 +236,7 @@ details p{line-height:1.55}
       <p>Функции приложения и интерфейс могут изменяться, дополняться или временно становиться недоступными. Использование приложения означает согласие с настоящими условиями. Если вы не согласны с ними, прекратите использование приложения.</p>
     </details>
     <details><summary>Пользовательское соглашение</summary>
-      <p><strong>1. Общие положения.</strong> Настоящее соглашение регулирует использование приложения «Моя зарплата» (далее — Приложение). Разработчик — Вадим Ромашов. Контакт для связи: roma6hov@gmail.com.</p>
+      <p><strong>1. Общие положения.</strong> Настоящее соглашение регулирует использование приложения «Моя зарплата» (далее — Приложение). Разработчик — reeekii. Контакт для связи: roma6hov@gmail.com.</p>
       <p><strong>2. Назначение.</strong> Приложение является вспомогательным инструментом для самостоятельного ведения учёта. Оно не является бухгалтерской, банковской, налоговой или платёжной системой и не заменяет консультацию профильного специалиста.</p>
       <p><strong>3. Данные пользователя.</strong> Записи приложения сохраняются в локальном хранилище браузера на устройстве пользователя. Разработчик не получает автоматически доступ к внесённым суммам и записям. При удалении данных браузера, смене устройства или браузера данные могут стать недоступны. Для переноса и восстановления используйте экспорт и резервную копию.</p>
       <p><strong>4. Импорт и экспорт.</strong> Пользователь отвечает за наличие законных оснований для обработки загружаемых файлов и за проверку корректности импортированных и экспортированных сведений. Импорт может не распознать отдельные строки или форматы таблиц.</p>
@@ -307,6 +309,7 @@ function toggleMonthPicker(force){
   const open=typeof force==='boolean'?force:el.hidden;
   if(open){pickerYear=Number(M.slice(0,4));drawMonthPicker()}
   el.hidden=!open;
+  el.style.display=open?'block':'none';
   $('mn').setAttribute('aria-expanded',String(open));
 }
 
