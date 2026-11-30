@@ -354,7 +354,7 @@ $('xf').onchange=async()=>{
     const existing=new Map(S.orders.map(o=>[orderKey(o),o]));
     for(const incoming of grouped.values()){
       let target=existing.get(orderKey(incoming));
-      if(!target){target=incoming;S.orders.push(target);existing.set(orderKey(target),target);ordersAdded++}
+      if(!target){target={...incoming,i:[]};S.orders.push(target);existing.set(orderKey(target),target);ordersAdded++}
       for(const item of incoming.i){
         const duplicate=target.i.some(x=>String(x.n||'').trim().toLowerCase()===item.n.trim().toLowerCase()&&Number(x.p)===Number(item.p)&&Math.abs(Number(x.r||25)-Number(item.r||25))<0.001);
         if(duplicate){duplicates++;continue}
