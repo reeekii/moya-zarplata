@@ -764,7 +764,7 @@ function reportSnapshot(){
     i:(Array.isArray(o.i)?o.i:[]).map(i=>({n:String(i.n||''),p:i.p==null?null:Number(i.p),r:i.r==null?25:Number(i.r)}))
   }))};
 }
-function reportLink(data){const base=location.pathname.replace(/\/?$/,'/report/');return location.origin+base+'#report='+encodeReport(data)}
+function reportLink(data){return location.href.split('#')[0]+'#report='+encodeReport(data)}
 async function copyText(value){
   if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(value);return}
   const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();
