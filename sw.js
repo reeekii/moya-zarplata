@@ -1,10 +1,18 @@
-const C='zp-v25';
+const C='zp-v26';
 const A=['./','index.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
- const external=new URL(e.request.url).origin!==self.location.origin;
+ const url=new URL(e.request.url),external=url.origin!==self.location.origin;
+ const page=e.request.mode==='navigate'||url.pathname.endsWith('/index.html')||url.pathname.endsWith('/');
+ if(page&&!external){
+  e.respondWith(fetch(e.request).then(res=>{
+   if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put('./index.html',cp))}
+   return res;
+  }).catch(()=>caches.match('./index.html').then(fallback=>fallback||Promise.reject(new Error('offline')))));
+  return;
+ }
  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(cached=>cached||fetch(e.request).then(res=>{
   if(res.ok||res.type==='opaque'){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}
   return res;
