@@ -87,12 +87,6 @@ summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center}
 <nav class="tabs"><button class="tab active" id="tabSalary" type="button">Зарплата</button><button class="tab" id="tabReceived" type="button">Итог полученный</button></nav>
 <section id="salaryView">
 <div class="big" id="sum"></div>
-</section>
-<section id="receivedView" hidden>
-<h2>Итог полученный</h2><div class="big" id="receivedSum">0 ₽</div><div class="lb">Фактически получено за выбранный месяц</div>
-<dl><div><dt>Записей</dt><dd id="receivedCount">0</dd></div></dl><div id="receivedList"></div>
-<div class="pf"><input id="receivedAmount" inputmode="decimal" placeholder="Получено, ₽" aria-label="Фактически полученная сумма"><input id="receivedDate" type="date" aria-label="Дата получения"><input class="w" id="receivedNote" placeholder="Комментарий" aria-label="Комментарий"><button class="pri w" id="receivedAdd" type="button">Добавить полученную сумму</button></div>
-</section>
 <div class="lb">на руки за месяц</div>
 <dl>
 <div><dt>Начислено</dt><dd id="gr"></dd></div>
@@ -119,6 +113,12 @@ summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center}
 <p><b>iPhone (Safari):</b> нажмите «Поделиться» и выберите «На экран „Домой“».</p>
 <p><b>Android (Chrome):</b> меню ⋮ → «Добавить на главный экран» или «Установить приложение».</p>
 <p>Данные хранятся в браузере. Вводите их там, откуда обычно открываете приложение.</p></details>
+</section>
+<section id="receivedView" hidden>
+<h2>Итог полученный</h2><div class="big" id="receivedSum">0 ₽</div><div class="lb">Фактически получено за выбранный месяц</div>
+<dl><div><dt>Записей</dt><dd id="receivedCount">0</dd></div></dl><div id="receivedList"></div>
+<div class="pf"><input id="receivedAmount" inputmode="decimal" placeholder="Получено, ₽" aria-label="Фактически полученная сумма"><input id="receivedDate" type="date" aria-label="Дата получения"><input class="w" id="receivedNote" placeholder="Комментарий" aria-label="Комментарий"><button class="pri w" id="receivedAdd" type="button">Добавить полученную сумму</button></div>
+</section>
 </main>
 <div class="fab"><button class="pri" id="add">Добавить заказ-наряд</button><button class="pri" id="ph" aria-label="Добавить заказ-наряд по фото">Фото</button></div>
 <input id="pi" type="file" accept="image/*" hidden>
