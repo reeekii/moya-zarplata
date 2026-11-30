@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(e.request).then(res=>{
    if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put('./index.html',cp))}
    return res;
-  }).catch(()=>caches.match('./index.html').then(fallback=>fallback||Promise.reject(new Error('offline')))));
+  }).catch(()=>caches.open(C).then(cache=>cache.match('./index.html').then(fallback=>fallback||Promise.reject(new Error('offline'))))));
   return;
  }
  e.respondWith(caches.open(C).then(cache=>cache.match(e.request,{ignoreSearch:true}).then(cached=>cached||fetch(e.request).then(res=>{
