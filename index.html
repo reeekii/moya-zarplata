@@ -604,12 +604,13 @@ $('xf').onchange=async()=>{
       return parseNum(v);
     };
     const parseDate=v=>{
-      if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
-      if(typeof v==='number'&&v>15000&&v<90000){const d=XLSX.SSF.parse_date_code(v);if(d)return d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0')}
+      const valid=iso=>{const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),dt=new Date(y,mo-1,d);return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?iso:''};
+      if(v instanceof Date&&!isNaN(v))return valid(v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0'));
+      if(typeof v==='number'&&v>15000&&v<90000){const d=XLSX.SSF.parse_date_code(v);if(d)return valid(d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0'))}
       const z=String(v==null?'':v).trim();let m=z.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
-      if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+      if(m)return valid(m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'));
       m=z.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-      if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+      if(m)return valid(m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'));
       return '';
     };
     const grouped=new Map();let skipped=0,rowsRead=0,headerFound=false;
@@ -653,23 +654,23 @@ $('xf').onchange=async()=>{
     }
     if(!headerFound)throw new Error('Не нашёл таблицу с колонками «Услуга» и «Цена». Проверьте названия столбцов в Excel.');
     if(!rowsRead)throw new Error('Не нашёл строк с услугой и корректной датой. Проверьте формат таблицы.');
-    let ordersAdded=0,itemsAdded=0,duplicates=0;
-    const orderKey=o=>[String(o.no||'').toLowerCase(),orderMonth(o),o.d,String(o.c||'').toLowerCase()].join('|');
+    let ordersAdded=0,ordersMoved=0,itemsAdded=0,duplicates=0;
+    const orderKey=o=>[String(o.no||'').trim().toLowerCase(),o.d,String(o.c||'').trim().toLowerCase()].join('|');
     const existing=new Map(S.orders.map(o=>[orderKey(o),o]));
     for(const incoming of grouped.values()){
       let target=existing.get(orderKey(incoming));
       if(!target){target={...incoming,i:[]};S.orders.push(target);existing.set(orderKey(target),target);ordersAdded++}
+      else if(orderMonth(target)!==M){target.month=M;ordersMoved++}
       for(const item of incoming.i){
-        const duplicate=target.i.some(x=>String(x.n||'').trim().toLowerCase()===item.n.trim().toLowerCase()&&Number(x.p)===Number(item.p)&&Math.abs(Number(x.r??25)-Number(item.r??25))<0.001);
+        const duplicate=target.i.some(x=>String(x.n||'').trim().toLowerCase()===item.n.trim().toLowerCase()&&(x.p==null?null:Number(x.p))===(item.p==null?null:Number(item.p))&&Math.abs(Number(x.r??25)-Number(item.r??25))<0.001);
         if(duplicate){duplicates++;continue}
         target.i.push(item);itemsAdded++;
       }
     }
-    if(itemsAdded===0&&ordersAdded===0){status.textContent='Все строки из файла уже есть в приложении. Повторно ничего не добавлял.';return}
+    if(itemsAdded===0&&ordersAdded===0&&ordersMoved===0){status.textContent='Все строки из файла уже есть в приложении. Повторно ничего не добавлял.';return}
     if(!save()){render();return}
-    
     render();
-    status.textContent='Импорт завершён: добавлено заказ-нарядов — '+ordersAdded+', работ — '+itemsAdded+'. Пропущено строк — '+skipped+', совпадений пропущено — '+duplicates+'.';
+    status.textContent='Импорт завершён: добавлено заказ-нарядов — '+ordersAdded+', перенесено в выбранный месяц — '+ordersMoved+', работ — '+itemsAdded+'. Пропущено строк — '+skipped+', совпадений пропущено — '+duplicates+'.';
   }catch(err){status.textContent=err&&err.message?err.message:'Не удалось прочитать Excel-файл.'}
 };
 
@@ -869,6 +870,7 @@ function renderSharedReport(data){
     list.appendChild(card);
   });
   updateReportTotals(safeData);
+  $('reportExcel').onclick=()=>sendReportExcel(safeData,$('reportStatus'));
   $('reportCopy').onclick=async()=>{
     const status=$('reportStatus');status.textContent='Готовлю ссылку…';
     try{await copyText(reportLink(safeData));status.textContent='Обновлённая ссылка скопирована. Отправьте её обратно.'}
