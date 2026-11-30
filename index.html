@@ -212,6 +212,7 @@ details p{line-height:1.55}
 <div><dt>НДС <input id="tax" inputmode="decimal" aria-label="НДС в процентах"> %</dt><dd id="tv"></dd></div>
 <div><dt>Выдано</dt><dd id="pdv"></dd></div>
 <div><dt>Осталось получить</dt><dd class="bl" id="rm"></dd></div>
+<div id="receivedExcessRow" hidden><dt>Получено сверх остатка</dt><dd id="receivedExcess"></dd></div>
 <div><dt>Заказ-нарядов</dt><dd id="cn"></dd></div>
 </dl>
 <div class="report-actions"><button class="ghost" id="createReport" type="button">Отправить файл Excel</button><p class="lb" id="reportCreateStatus" role="status"></p></div>
@@ -222,10 +223,8 @@ details p{line-height:1.55}
 
 <div class="received-section">
 <h2>Итог полученный</h2>
-<div class="big" id="receivedSum">0 ₽</div><div class="lb">Всего фактически получено за выбранный месяц</div>
-<dl><div><dt>Записей</dt><dd id="receivedCount">0</dd></div></dl>
-<div id="receivedList"></div>
-<div class="pf"><input id="receivedAmount" inputmode="decimal" placeholder="Получено, ₽" aria-label="Фактически полученная сумма"><input id="receivedDate" type="date" aria-label="Дата получения"><input class="w" id="receivedNote" placeholder="Комментарий" aria-label="Комментарий"><button class="pri w" id="receivedAdd" type="button">Добавить полученную сумму</button></div>
+<div class="big" id="receivedSum">0 ₽</div><div class="lb">Фактически получено за выбранный месяц</div>
+<div class="pf"><input class="w" id="receivedAmount" inputmode="decimal" placeholder="Сумма, ₽" aria-label="Итоговая полученная сумма"><button class="pri w" id="receivedAdd" type="button">Добавить</button></div>
 </div>
 
 <div class="stats-panel">
@@ -237,7 +236,7 @@ details p{line-height:1.55}
   <div class="chart-card">
     <div class="chart-legend"><span><i class="legend-dot earned"></i>Начислено</span><span><i class="legend-dot received"></i>Получено</span></div>
     <div id="incomeChart" class="income-chart"><p class="em">Пока недостаточно данных для графика.</p></div>
-    <div class="chart-note">Начислено — сумма после НДС. Получено — сумма всех записей в блоке «Итог полученный».</div>
+    <div class="chart-note">Начислено — сумма после НДС. Получено — итоговая сумма, указанная за месяц.</div>
   </div>
 </div>
 
@@ -349,6 +348,9 @@ try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
 if(!S||!Array.isArray(S.orders)){S={tax:0,orders:[],pays:[]}}
 if(!Array.isArray(S.pays))S.pays=[];
 if(!Array.isArray(S.received))S.received=[];
+if(!S.receivedTotals||typeof S.receivedTotals!=='object'||Array.isArray(S.receivedTotals))S.receivedTotals={};
+const receivedForMonth=key=>Object.prototype.hasOwnProperty.call(S.receivedTotals,key)?Number(S.receivedTotals[key])||0:S.received.filter(p=>p.d.startsWith(key)).reduce((sum,p)=>sum+(Number(p.a)||0),0);
+const hasReceivedForMonth=key=>Object.prototype.hasOwnProperty.call(S.receivedTotals,key)||S.received.some(p=>p.d.startsWith(key));
 if(!Number.isFinite(Number(S.tax)))S.tax=0;else S.tax=Math.min(100,Math.max(0,Number(S.tax)));
 let savedSnapshot=JSON.stringify(S);
 const save=()=>{try{const next=JSON.stringify(S);localStorage.setItem(K,next);savedSnapshot=next;return true}catch(x){try{S=JSON.parse(savedSnapshot)}catch(y){};const m=$('xm');if(m)m.textContent='Не удалось сохранить данные. Последние сохранённые записи восстановлены в приложении. Освободите место и повторите попытку.';return false}};
@@ -386,7 +388,7 @@ function renderStats(){
     const orders=S.orders.filter(o=>orderMonth(o)===key);
     const gross=orders.reduce((sum,o)=>sum+o.i.reduce((v,i)=>v+(i.p==null?0:Number(i.p)*Number(i.r||0)/100),0),0);
     const net=gross*(1-(Number(S.tax)||0)/100);
-    const received=S.received.filter(p=>p.d.startsWith(key)).reduce((sum,p)=>sum+(Number(p.a)||0),0);
+    const received=receivedForMonth(key);
     const date=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-1,1);
     return {key,net,received,label:date.toLocaleDateString('ru-RU',{month:'short'}).replace('.','')};
   });
@@ -430,16 +432,22 @@ function render(){
     return `<article class="o" data-id="${e(o.id)}"><button class="oh"><span class="car">${e(o.c||'Без названия')}</span><span class="sm">${f(s)}</span><span class="mt"><span>${dt(o.d)}</span>${o.no?`<span>№ ${e(o.no)}</span>`:''}</span></button><ul>${li}</ul></article>`}).join('');
   const tax=gross*S.tax/100;
   const ps=S.pays.filter(p=>p.d.startsWith(M)).sort((a,b)=>b.d.localeCompare(a.d));
-  const rs=S.received.filter(p=>p.d.startsWith(M)).sort((a,b)=>b.d.localeCompare(a.d));
-  const receivedTotal=rs.reduce((s,p)=>s+(Number(p.a)||0),0);
-  $('receivedSum').textContent=f(receivedTotal);$('receivedCount').textContent=rs.length;
-  $('receivedList').innerHTML=rs.map(p=>'<div class="pyl"><span>'+dt(p.d)+'</span><span>'+e(p.n||'Получено')+'</span><b>'+f(p.a)+'</b><button class="x" data-id="'+e(p.id)+'" aria-label="Удалить запись">×</button></div>').join('')||'<p class="em">Пока нет записей о полученных суммах.</p>';
-  if($('receivedDate').dataset.m!==M){$('receivedDate').value=M===ym(new Date())?today():M+'-01';$('receivedDate').dataset.m=M}
+  const receivedTotal=receivedForMonth(M),hasReceived=hasReceivedForMonth(M);
+  $('receivedSum').textContent=f(receivedTotal);
+  if($('receivedAmount').dataset.m!==M||document.activeElement!==$('receivedAmount')){
+    $('receivedAmount').value=hasReceived?String(receivedTotal):'';
+    $('receivedAmount').dataset.m=M;
+  }
+  $('receivedAdd').textContent=hasReceived?'Изменить':'Добавить';
   const paid=ps.reduce((s,p)=>s+(Number(p.a)||0),0);
-  $('pdv').textContent=f(paid);$('rm').textContent=f(gross-tax-paid);
+  const remaining=gross-tax-paid;
+  $('pdv').textContent=f(paid);$('rm').textContent=f(remaining);
+  const excess=receivedTotal-remaining;
+  $('receivedExcessRow').hidden=!hasReceived||excess<=0;
+  $('receivedExcess').textContent=hasReceived&&excess>0?f(excess):'';
   $('pays').innerHTML=ps.map(p=>`<div class="pyl"><span>${dt(p.d)}</span><span>${e(p.n||'Выплата')}</span><b>${f(p.a)}</b><button class="x" data-id="${e(p.id)}" aria-label="Удалить выплату">×</button></div>`).join('')||'<p class="em">Выплат пока нет.</p>';
   if($('pd').dataset.m!==M){$('pd').value=M===ym(new Date())?today():M+'-01';$('pd').dataset.m=M}
-  $('sum').textContent=f(gross-tax);$('gr').textContent=f(gross);$('tv').textContent=tax?'− '+f(tax):'0 ₽';$('cn').textContent=os.length;
+  $('sum').textContent=f(hasReceived?receivedTotal:gross-tax);$('gr').textContent=f(gross);$('tv').textContent=tax?'− '+f(tax):'0 ₽';$('cn').textContent=os.length;
   $('tax').value=S.tax||'';$('tax').placeholder='0';
   $('pb').hidden=!pend;
   if(pend)$('pb').textContent=`Работ без цены: ${pend}. Они не вошли в сумму. Откройте заказ-наряд и впишите цену, когда её узнаете.`;
@@ -512,12 +520,12 @@ $('del').onclick=()=>{
   S.orders=S.orders.filter(x=>x.id!==cur);save();closeForm();render();
 };
 $('receivedAdd').onclick=()=>{
-  const a=num($('receivedAmount').value),d=$('receivedDate').value;
-  if(a==null||a<=0||!d){$('receivedAmount').focus();return}
-  S.received.push({id:uid(),d,a,n:$('receivedNote').value.trim()});
-  if(!save())return;$('receivedAmount').value='';$('receivedNote').value='';M=d.slice(0,7);render();
+  const a=num($('receivedAmount').value);
+  if(a==null||a<0){$('receivedAmount').focus();return}
+  S.receivedTotals[M]=a;
+  if(!save())return;
+  render();
 };
-$('receivedList').onclick=ev=>{const b=ev.target.closest('.x');if(!b)return;if(!b.dataset.a){b.dataset.a=1;b.textContent='Удалить?';return}S.received=S.received.filter(p=>p.id!==b.dataset.id);save();render()};
 $('pad').onclick=()=>{
   const a=num($('pa').value),d=$('pd').value;
   if(a==null||a<=0||!d){$('pa').focus();return}
@@ -534,16 +542,16 @@ $('xl').onclick=async()=>{
   try{
     const gr=k=>S.orders.filter(o=>orderMonth(o)===k).reduce((s,o)=>s+o.i.reduce((q,i)=>q+(i.p==null?0:i.p*i.r/100),0),0);
     const py=k=>S.pays.filter(p=>p.d.startsWith(k)).reduce((s,p)=>s+p.a,0);
-    const rc=k=>S.received.filter(p=>p.d.startsWith(k)).reduce((s,p)=>s+p.a,0);
-    const ms=[...new Set([...S.orders.map(o=>orderMonth(o)),...S.pays.map(x=>x.d.slice(0,7)),...S.received.map(x=>x.d.slice(0,7))])].sort();
-    const T=[['Месяц','Начислено','НДС','Выдано','Осталось получить','Фактически получено']];
+    const rc=k=>receivedForMonth(k);
+    const ms=[...new Set([...S.orders.map(o=>orderMonth(o)),...S.pays.map(x=>x.d.slice(0,7)),...S.received.map(x=>x.d.slice(0,7)),...Object.keys(S.receivedTotals)])].sort();
+    const T=[['Месяц','Начислено','НДС','Выдано','Осталось получить','Итог полученный']];
     ms.forEach(k=>{const a=gr(k),t=a*S.tax/100,v=py(k);T.push([k,a,t,v,a-t-v,rc(k)])});
     const W=[['Месяц','Заказ-наряд','Дата','Авто','Работа','Цена','%','Заработок']];
     [...S.orders].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>o.i.forEach(i=>W.push([orderMonth(o),o.no,o.d,o.c,i.n,i.p,i.r,i.p==null?null:i.p*i.r/100])));
     const P=[['Дата','Комментарий','Сумма']];
     [...S.pays].sort((a,b)=>a.d.localeCompare(b.d)).forEach(p=>P.push([p.d,p.n,p.a]));
-    const R=[['Дата','Комментарий','Фактически получено']];
-    [...S.received].sort((a,b)=>a.d.localeCompare(b.d)).forEach(p=>R.push([p.d,p.n,p.a]));
+    const R=[['Месяц','Итог полученный']];
+    ms.forEach(k=>{if(hasReceivedForMonth(k))R.push([k,rc(k)])});
     if(typeof XLSX==='undefined'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';await dl.save({filename:'Зарплата_'+today()+'.csv',data:'\ufeff'+[...T,[],...W,[],...P,[],...R].map(r=>r.map(q).join(';')).join('\r\n')});m.textContent='Таблица сохранена (CSV).';return}
     const wb=XLSX.utils.book_new();
     [['Итоги',T],['Работы',W],['Выплаты',P],['Итог полученный',R]].forEach(([n,a])=>{const s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,s,n)});
@@ -562,12 +570,12 @@ $('mo').onclick=()=>{if(mu.hidden){resetMenu();mu.hidden=false;$('mo').setAttrib
 document.addEventListener('click',ev=>{if(!mu.hidden&&!ev.target.closest('#mu')&&!ev.target.closest('#mo'))closeMenu()});
 $('cm').onclick=()=>{
   if(arm!=='m'){resetMenu();arm='m';$('cm').textContent='Очистить '+$('mn').textContent.toLowerCase()+'? Нажмите ещё раз';return}
-  S.orders=S.orders.filter(o=>orderMonth(o)!==M);S.pays=S.pays.filter(p=>!p.d.startsWith(M));S.received=S.received.filter(p=>!p.d.startsWith(M));
+  S.orders=S.orders.filter(o=>orderMonth(o)!==M);S.pays=S.pays.filter(p=>!p.d.startsWith(M));S.received=S.received.filter(p=>!p.d.startsWith(M));delete S.receivedTotals[M];
   save();closeMenu();render();
 };
 $('ca').onclick=()=>{
   if(arm!=='a'){resetMenu();arm='a';$('ca').textContent='Удалить все данные? Нажмите ещё раз';return}
-  S.orders=[];S.pays=[];S.received=[];S.tax=0;
+  S.orders=[];S.pays=[];S.received=[];S.receivedTotals={};S.tax=0;
   save();closeMenu();render();
 };
 
@@ -698,7 +706,16 @@ function validateBackup(j){
   if(!Number.isFinite(a)||a<0)throw new Error('Некорректная сумма: '+type);
   return {...p,id:String(p.id||uid()),d:p.d,a,n:String(p.n||'')};
  });
- return {...j,tax,orders,pays:rows(j.pays,'выплата'),received:rows(j.received,'полученная сумма')};
+ const receivedTotals={};
+ if(j.receivedTotals!=null){
+  if(typeof j.receivedTotals!=='object'||Array.isArray(j.receivedTotals))throw new Error('Некорректные месячные итоги');
+  Object.entries(j.receivedTotals).forEach(([key,value])=>{
+   const amount=Number(value);
+   if(!/^\d{4}-\d{2}$/.test(key)||!Number.isFinite(amount)||amount<0)throw new Error('Некорректная месячная полученная сумма');
+   receivedTotals[key]=amount;
+  });
+ }
+ return {...j,tax,orders,pays:rows(j.pays,'выплата'),received:rows(j.received,'полученная сумма'),receivedTotals};
 }
 $('rf').onchange=async()=>{
  const file=$('rf').files[0];if(!file)return;
