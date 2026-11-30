@@ -1,4 +1,4 @@
-const C='zp-v49';
+const C='zp-v50';
 const A=['./','index.html','./logo-icon.svg','./logo-full.svg','./rublyonych.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('zp-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
