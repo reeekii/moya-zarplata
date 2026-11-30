@@ -491,7 +491,7 @@ function render(){
   const paid=ps.reduce((s,p)=>s+(Number(p.a)||0),0);
   const remaining=gross-tax-paid;
   $('pdv').textContent=f(paid);$('rm').textContent=f(remaining);
-  const excess=receivedTotal-remaining;
+  const excess=receivedTotal-paid;
   $('receivedExcessRow').hidden=!hasReceived||excess<=0;
   $('receivedExcess').textContent=hasReceived&&excess>0?f(excess):'';
   $('pays').innerHTML=ps.map(p=>`<div class="pyl"><span>${dt(p.d)}</span><span>${e(p.n||'Выплата')}</span><b>${f(p.a)}</b><button class="x" data-id="${e(p.id)}" aria-label="Удалить выплату">×</button></div>`).join('')||'<p class="em">Выплат пока нет.</p>';
