@@ -270,12 +270,6 @@ details p{line-height:1.55}
 <div id="pays"></div>
 <div class="pf"><input id="pa" inputmode="decimal" placeholder="Сумма, ₽" aria-label="Сумма выплаты"><input id="pd" type="date" aria-label="Дата выплаты"><input class="w" id="pnn" placeholder="Например, аванс" aria-label="Комментарий"><button class="pri w" id="pad">Добавить выплату</button></div>
 
-<div class="received-section">
-<h2>Итог полученный</h2>
-<div class="big" id="receivedSum">0 ₽</div><div class="lb">Фактически получено за выбранный месяц</div>
-<div class="pf"><input class="w" id="receivedAmount" inputmode="decimal" placeholder="Сумма, ₽" aria-label="Итоговая полученная сумма"><button class="pri w" id="receivedAdd" type="button">Добавить</button></div>
-</div>
-
 <div class="stats-panel">
   <div class="stats-head"><div><h2>Статистика</h2><div class="lb">Динамика за 6 месяцев</div></div><span class="stats-period">6 МЕС.</span></div>
   <div class="stats-cards">
@@ -285,7 +279,7 @@ details p{line-height:1.55}
   <div class="chart-card">
     <div class="chart-legend"><span><i class="legend-dot earned"></i>Начислено</span><span><i class="legend-dot received"></i>Получено</span></div>
     <div id="incomeChart" class="income-chart"><p class="em">Пока недостаточно данных для графика.</p></div>
-    <div class="chart-note">Начислено — сумма после НДС. Получено — итоговая сумма, указанная за месяц.</div>
+    <div class="chart-note">Начислено — сумма после НДС. Получено — сумма всех выплат за месяц.</div>
   </div>
 </div>
 
@@ -437,8 +431,8 @@ function renderStats(){
     const orders=S.orders.filter(o=>orderMonth(o)===key);
     const gross=orders.reduce((sum,o)=>sum+o.i.reduce((v,i)=>v+(i.p==null?0:Number(i.p)*Number(i.r||0)/100),0),0);
     const net=gross*(1-(Number(S.tax)||0)/100);
-    const received=receivedForMonth(key);
-    const finalAmount=hasReceivedForMonth(key)?received:net;
+    const received=S.pays.filter(p=>p.d.startsWith(key)).reduce((sum,p)=>sum+(Number(p.a)||0),0);
+    const finalAmount=received;
     const date=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-1,1);
     return {key,net,received,finalAmount,label:date.toLocaleDateString('ru-RU',{month:'short'}).replace('.','')};
   });
@@ -482,22 +476,16 @@ function render(){
     return `<article class="o" data-id="${e(o.id)}"><button class="oh"><span class="car">${e(o.c||'Без названия')}</span><span class="sm">${f(s)}</span><span class="mt"><span>${dt(o.d)}</span>${o.no?`<span>№ ${e(o.no)}</span>`:''}</span></button><ul>${li}</ul></article>`}).join('');
   const tax=gross*S.tax/100;
   const ps=S.pays.filter(p=>p.d.startsWith(M)).sort((a,b)=>b.d.localeCompare(a.d));
-  const receivedTotal=receivedForMonth(M),hasReceived=hasReceivedForMonth(M);
-  $('receivedSum').textContent=f(receivedTotal);
-  if($('receivedAmount').dataset.m!==M||document.activeElement!==$('receivedAmount')){
-    $('receivedAmount').value=hasReceived?String(receivedTotal):'';
-    $('receivedAmount').dataset.m=M;
-  }
-  $('receivedAdd').textContent=hasReceived?'Изменить':'Добавить';
   const paid=ps.reduce((s,p)=>s+(Number(p.a)||0),0);
-  const remaining=gross-tax-paid;
+  const net=gross-tax;
+  const remaining=Math.max(0,net-paid);
   $('pdv').textContent=f(paid);$('rm').textContent=f(remaining);
-  const excess=receivedTotal-paid;
-  $('receivedExcessRow').hidden=!hasReceived||excess<=0;
-  $('receivedExcess').textContent=hasReceived&&excess>0?f(excess):'';
+  const excess=Math.max(0,paid-net);
+  $('receivedExcessRow').hidden=excess<=0;
+  $('receivedExcess').textContent=excess>0?f(excess):'';
   $('pays').innerHTML=ps.map(p=>`<div class="pyl"><span>${dt(p.d)}</span><span>${e(p.n||'Выплата')}</span><b>${f(p.a)}</b><button class="x" data-id="${e(p.id)}" aria-label="Удалить выплату">×</button></div>`).join('')||'<p class="em">Выплат пока нет.</p>';
   if($('pd').dataset.m!==M){$('pd').value=M===ym(new Date())?today():M+'-01';$('pd').dataset.m=M}
-  $('sum').textContent=f(hasReceived?receivedTotal:gross-tax);$('gr').textContent=f(gross);$('tv').textContent=tax?'− '+f(tax):'0 ₽';$('cn').textContent=os.length;
+  $('sum').textContent=f(paid);$('gr').textContent=f(gross);$('tv').textContent=tax?'− '+f(tax):'0 ₽';$('cn').textContent=os.length;
   $('tax').value=S.tax||'';$('tax').placeholder='0';
   $('pb').hidden=!pend;
   if(pend)$('pb').textContent=`Работ без цены: ${pend}. Они не вошли в сумму. Откройте заказ-наряд и впишите цену, когда её узнаете.`;
@@ -569,13 +557,6 @@ $('del').onclick=()=>{
   if(!delArmed){delArmed=true;$('del').textContent='Нажмите ещё раз, чтобы удалить';return}
   S.orders=S.orders.filter(x=>x.id!==cur);save();closeForm();render();
 };
-$('receivedAdd').onclick=()=>{
-  const a=num($('receivedAmount').value);
-  if(a==null||a<0){$('receivedAmount').focus();return}
-  S.receivedTotals[M]=a;
-  if(!save())return;
-  render();
-};
 $('pad').onclick=()=>{
   const a=num($('pa').value),d=$('pd').value;
   if(a==null||a<=0||!d){$('pa').focus();return}
@@ -592,19 +573,16 @@ $('xl').onclick=async()=>{
   try{
     const gr=k=>S.orders.filter(o=>orderMonth(o)===k).reduce((s,o)=>s+o.i.reduce((q,i)=>q+(i.p==null?0:i.p*i.r/100),0),0);
     const py=k=>S.pays.filter(p=>p.d.startsWith(k)).reduce((s,p)=>s+p.a,0);
-    const rc=k=>receivedForMonth(k);
-    const ms=[...new Set([...S.orders.map(o=>orderMonth(o)),...S.pays.map(x=>x.d.slice(0,7)),...S.received.map(x=>x.d.slice(0,7)),...Object.keys(S.receivedTotals)])].sort();
-    const T=[['Месяц','Начислено','НДС','Выдано','Осталось получить','Итог полученный']];
-    ms.forEach(k=>{const a=gr(k),t=a*S.tax/100,v=py(k);T.push([k,a,t,v,a-t-v,rc(k)])});
+    const ms=[...new Set([...S.orders.map(o=>orderMonth(o)),...S.pays.map(x=>x.d.slice(0,7))])].sort();
+    const T=[['Месяц','Начислено','НДС','Выдано','Осталось получить','Получено сверх остатка']];
+    ms.forEach(k=>{const a=gr(k),t=a*S.tax/100,v=py(k),net=a-t;T.push([k,a,t,v,Math.max(0,net-v),Math.max(0,v-net)])});
     const W=[['Месяц','Заказ-наряд','Дата','Авто','Работа','Цена','%','Заработок']];
     [...S.orders].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>o.i.forEach(i=>W.push([orderMonth(o),o.no,o.d,o.c,i.n,i.p,i.r,i.p==null?null:i.p*i.r/100])));
     const P=[['Дата','Комментарий','Сумма']];
     [...S.pays].sort((a,b)=>a.d.localeCompare(b.d)).forEach(p=>P.push([p.d,p.n,p.a]));
-    const R=[['Месяц','Итог полученный']];
-    ms.forEach(k=>{if(hasReceivedForMonth(k))R.push([k,rc(k)])});
     if(typeof XLSX==='undefined'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';await dl.save({filename:'Зарплата_'+today()+'.csv',data:'\ufeff'+[...T,[],...W,[],...P,[],...R].map(r=>r.map(q).join(';')).join('\r\n')});m.textContent='Таблица сохранена (CSV).';return}
     const wb=XLSX.utils.book_new();
-    [['Итоги',T],['Работы',W],['Выплаты',P],['Итог полученный',R]].forEach(([n,a])=>{const s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,s,n)});
+    [['Итоги',T],['Работы',W],['Выплаты',P]].forEach(([n,a])=>{const s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,s,n)});
     await dl.save({filename:'Зарплата_'+today()+'.xlsx',data:XLSX.write(wb,{type:'array',bookType:'xlsx'})});
     m.textContent='Таблица сохранена.';
   }catch(x){
