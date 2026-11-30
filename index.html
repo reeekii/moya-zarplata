@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Начисло — учёт доходов и выплат</title>
+<link rel="icon" type="image/svg+xml" href="./logo-icon.svg">
+<link rel="apple-touch-icon" href="./logo-icon.svg">
 <meta name="theme-color" content="#0b5f8a">
 
 
@@ -171,7 +173,7 @@ details p{line-height:1.55}
 .report-actions{margin:1rem 0 1.4rem}.report-actions .ghost{width:100%;border-color:#397e70;color:#b9f1e4;background:#14231f}
 #reportView{max-width:37rem;margin:0 auto;padding:1.2rem 1.15rem 3rem}
 .report-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
-.report-brand{font-size:.8rem;letter-spacing:.16em;color:#9eb8b1;font-weight:700}
+.report-brand{font-size:.8rem;letter-spacing:.16em;color:#9eb8b1;font-weight:700;display:flex;align-items:center;gap:.65rem}.report-brand img{width:30px;height:30px;flex:none;border-radius:8px}
 .report-card{margin:.8rem 0;padding:1rem;border:1px solid #2a3943;border-radius:14px;background:linear-gradient(145deg,#172129,#111920)}
 .report-order-title{font-weight:650;margin-bottom:.3rem}.report-muted{color:var(--mu);font-size:.84rem}
 .report-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,7rem) minmax(4rem,5.2rem);gap:.45rem;align-items:center;padding:.65rem 0;border-top:1px solid #293741}
@@ -191,7 +193,7 @@ details p{line-height:1.55}
 <body>
 <main>
 <section id="reportView" hidden></section>
-<div class="brand" aria-label="Начисло"><div class="brand-mark"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 23.5V8.5h11.2c3.5 0 5.8 1.8 5.8 4.7 0 2.8-2.3 4.6-5.8 4.6H12" stroke="#8BE0CD" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18v5.5M18.5 23.5h6" stroke="#8BE0CD" stroke-width="2.1" stroke-linecap="round"/><circle cx="24.8" cy="8" r="2" fill="#8BE0CD"/></svg></div><div><div class="brand-name">НАЧИСЛО</div><div class="brand-sub">УЧЁТ ДОХОДОВ И ВЫПЛАТ</div></div></div>
+<div class="brand" aria-label="Начисло"><div class="brand-mark"><img src="./logo-icon.svg" width="29" height="29" alt="" aria-hidden="true"></div><div><div class="brand-name">НАЧИСЛО</div><div class="brand-sub">УЧЁТ ДОХОДОВ И ВЫПЛАТ</div></div></div>
 <header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><button id="mn" class="month-trigger" type="button" aria-label="Выбрать месяц"></button><button class="nv" id="nx" aria-label="Следующий месяц">›</button><input id="jumpDate" type="month" aria-label="Выбрать месяц" tabindex="-1"><div class="month-picker" id="monthPicker" hidden><div class="month-picker-head"><button type="button" id="yearPrev" aria-label="Предыдущий год">‹</button><strong id="pickerYear"></strong><button type="button" id="yearNext" aria-label="Следующий год">›</button></div><div class="month-grid" id="monthGrid"></div></div></div><button class="nv" id="mo" type="button" aria-label="Открыть меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
 <nav class="tabs"><button class="tab active" id="tabSalary" type="button">Зарплата</button><button class="tab" id="tabReceived" type="button">Итог полученный</button></nav>
 <section id="salaryView">
@@ -789,7 +791,7 @@ function renderSharedReport(data){
   const view=$('reportView'),monthDate=new Date(data.month+'-01T00:00:00');
   const monthLabel=monthDate.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
   const safeData=JSON.parse(JSON.stringify(data));
-  view.innerHTML='<div class="report-top"><div><div class="report-brand">НАЧИСЛО · ОТЧЁТ</div><h1 style="font-size:1.45rem;margin:.45rem 0;text-transform:capitalize">'+e(monthLabel)+'</h1><div class="report-muted">Отдельная копия данных месяца</div></div></div>'+
+  view.innerHTML='<div class="report-top"><div><div class="report-brand"><img src="./logo-icon.svg" alt="">НАЧИСЛО · ОТЧЁТ</div><h1 style="font-size:1.45rem;margin:.45rem 0;text-transform:capitalize">'+e(monthLabel)+'</h1><div class="report-muted">Отдельная копия данных месяца</div></div></div>'+
     '<div class="report-note">Это отдельный отчёт. Изменения цен и процентов здесь не затрагивают исходные данные в приложении. После правок нажмите кнопку внизу и отправьте обновлённую ссылку обратно. Любой, у кого есть ссылка, сможет открыть этот отчёт.</div>'+
     '<div id="reportOrders"></div><div class="report-card"><div class="report-total"><span>Сумма цен работ</span><strong id="reportBase">0 ₽</strong></div><div class="report-total"><span>Заработок по процентам</span><strong id="reportGross">0 ₽</strong></div><div class="report-total"><span>НДС · '+nf(safeData.tax)+'%</span><strong id="reportTax">0 ₽</strong></div><div class="report-total report-final"><strong>Итого после НДС</strong><strong id="reportNet">0 ₽</strong></div></div>'+
     '<button class="pri" id="reportCopy" type="button">Скопировать ссылку с изменениями</button><button class="ghost" id="reportExcel" type="button" style="width:100%;margin-top:.55rem">Скачать отчёт в Excel</button><p id="reportStatus" role="status"></p>';
