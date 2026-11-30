@@ -148,12 +148,23 @@ details p{line-height:1.55}
 .income-chart svg{display:block;width:100%;height:auto;max-height:190px}
 .chart-note{font-size:.7rem;line-height:1.45;color:#778692;margin-top:.25rem}
 
+
+.mw{position:relative}
+.month-picker{position:absolute;z-index:20;top:calc(100% + .35rem);left:50%;transform:translateX(-50%);width:min(19rem,calc(100vw - 2.5rem));padding:.85rem;border:1px solid #344650;border-radius:16px;background:#172129;box-shadow:0 14px 36px #0009}
+.month-picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.month-picker-head strong{font-size:1rem;color:#e8f4f0}
+.month-picker-head button{width:2.1rem;height:2.1rem;border:1px solid #344650;border-radius:9px;background:#202d35;color:#dce9e5;font-size:1.2rem}
+.month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.month-choice{padding:.65rem .25rem;border:1px solid #344650;border-radius:10px;background:#202b33;color:#b9c8c8;font-size:.88rem}
+.month-choice:active{transform:scale(.97)}
+.month-choice.selected{border-color:#65cbb5;background:#21423e;color:#a6f0dc;font-weight:600;box-shadow:inset 0 0 0 1px #65cbb555}
+
 </style>
 </head>
 <body>
 <main>
 <div class="brand" aria-label="Моя зарплата"><div class="brand-mark"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 23.5V8.5h11.2c3.5 0 5.8 1.8 5.8 4.7 0 2.8-2.3 4.6-5.8 4.6H12" stroke="#8BE0CD" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18v5.5M18.5 23.5h6" stroke="#8BE0CD" stroke-width="2.1" stroke-linecap="round"/><circle cx="24.8" cy="8" r="2" fill="#8BE0CD"/></svg></div><div><div class="brand-name">МОЯ ЗАРПЛАТА</div><div class="brand-sub">ЛИЧНЫЙ УЧЁТ ДОХОДА</div></div></div>
-<header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><button id="mn" class="month-trigger" type="button" aria-label="Выбрать месяц"></button><button class="nv" id="nx" aria-label="Следующий месяц">›</button><input id="jumpDate" type="month" aria-label="Выбрать месяц" tabindex="-1"></div><button class="nv" id="mo" type="button" aria-label="Открыть меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
+<header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><button id="mn" class="month-trigger" type="button" aria-label="Выбрать месяц"></button><button class="nv" id="nx" aria-label="Следующий месяц">›</button><input id="jumpDate" type="month" aria-label="Выбрать месяц" tabindex="-1"><div class="month-picker" id="monthPicker" hidden><div class="month-picker-head"><button type="button" id="yearPrev" aria-label="Предыдущий год">‹</button><strong id="pickerYear"></strong><button type="button" id="yearNext" aria-label="Следующий год">›</button></div><div class="month-grid" id="monthGrid"></div></div></div><button class="nv" id="mo" type="button" aria-label="Открыть меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
 <nav class="tabs"><button class="tab active" id="tabSalary" type="button">Зарплата</button><button class="tab" id="tabReceived" type="button">Итог полученный</button></nav>
 <section id="salaryView">
 <div class="big" id="sum"></div>
@@ -280,6 +291,25 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}};
 const dt=d=>new Date(d+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
 
 
+
+let pickerYear=Number(M.split('-')[0]);
+const monthNames=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+function drawMonthPicker(){
+  $('pickerYear').textContent=pickerYear;
+  const active=M;
+  $('monthGrid').innerHTML=monthNames.map((name,i)=>{
+    const value=pickerYear+'-'+String(i+1).padStart(2,'0');
+    return '<button type="button" class="month-choice'+(value===active?' selected':'')+'" data-month="'+value+'"'+(value===active?' aria-pressed="true"':'')+'>'+name+'</button>';
+  }).join('');
+}
+function toggleMonthPicker(force){
+  const el=$('monthPicker');
+  const open=typeof force==='boolean'?force:el.hidden;
+  if(open){pickerYear=Number(M.slice(0,4));drawMonthPicker()}
+  el.hidden=!open;
+  $('mn').setAttribute('aria-expanded',String(open));
+}
+
 function renderStats(){
   const months=[];
   const [yy,mm]=M.split('-').map(Number);
@@ -380,8 +410,12 @@ function openForm(id){
 const closeForm=()=>{$('sh').hidden=true;$('hn').textContent=''};
 
 $('pv').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m-2,1));render()};
+$('mn').onclick=()=>toggleMonthPicker();
+$('yearPrev').onclick=()=>{pickerYear--;drawMonthPicker()};
+$('yearNext').onclick=()=>{pickerYear++;drawMonthPicker()};
+$('monthGrid').onclick=ev=>{const b=ev.target.closest('[data-month]');if(!b)return;M=b.dataset.month;toggleMonthPicker(false);render()};
+document.addEventListener('click',ev=>{if(!$('monthPicker').hidden&&!ev.target.closest('.mw'))toggleMonthPicker(false)});
 $('jumpDate').value=M;
-$('mn').onclick=()=>{const picker=$('jumpDate');try{if(typeof picker.showPicker==='function')picker.showPicker();else{picker.focus();picker.click()}}catch(x){picker.focus();picker.click()}};
 $('jumpDate').onchange=()=>{if(!$('jumpDate').value)return;M=$('jumpDate').value;render()};
 $('nx').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m,1));render()};
 $('add').onclick=()=>openForm(null);
