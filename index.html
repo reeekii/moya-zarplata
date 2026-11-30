@@ -167,10 +167,27 @@ details p{line-height:1.55}
 .month-choice:active{transform:scale(.97)}
 .month-choice.selected{border-color:#65cbb5;background:#21423e;color:#a6f0dc;font-weight:600;box-shadow:inset 0 0 0 1px #65cbb555}
 
+
+.report-actions{margin:1rem 0 1.4rem}.report-actions .ghost{width:100%;border-color:#397e70;color:#b9f1e4;background:#14231f}
+#reportView{max-width:37rem;margin:0 auto;padding:1.2rem 1.15rem 3rem}
+.report-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
+.report-brand{font-size:.8rem;letter-spacing:.16em;color:#9eb8b1;font-weight:700}
+.report-card{margin:.8rem 0;padding:1rem;border:1px solid #2a3943;border-radius:14px;background:linear-gradient(145deg,#172129,#111920)}
+.report-order-title{font-weight:650;margin-bottom:.3rem}.report-muted{color:var(--mu);font-size:.84rem}
+.report-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,7rem) minmax(4rem,5.2rem);gap:.45rem;align-items:center;padding:.65rem 0;border-top:1px solid #293741}
+.report-line input{width:100%;min-width:0;height:2.55rem;padding:.3rem .4rem;border:1px solid #344650;border-radius:8px;background:#0d1419;color:var(--ink);font:inherit;text-align:right}
+.report-line .report-work{font-size:.9rem;overflow-wrap:anywhere}
+.report-labels{display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,7rem) minmax(4rem,5.2rem);gap:.45rem;color:var(--mu);font-size:.7rem;padding:.2rem 0}
+.report-total{display:flex;justify-content:space-between;gap:1rem;padding:.65rem 0;border-bottom:1px solid #293741}
+.report-total strong{font-weight:650}.report-final{font-size:1.2rem;color:#a6f0dc}
+.report-note{margin:1rem 0;padding:.85rem;border:1px solid #66502d;border-radius:11px;background:#302719;color:#e7b86c;font-size:.84rem;line-height:1.5}
+#reportCopy{width:100%;margin-top:1rem}#reportStatus{min-height:1.4rem;color:#9eb8b1;font-size:.85rem;margin:.5rem 0}
+@media(min-width:600px){#reportView{padding-left:1.4rem;padding-right:1.4rem}}
 </style>
 </head>
 <body>
 <main>
+<section id="reportView" hidden></section>
 <div class="brand" aria-label="Начисло"><div class="brand-mark"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 23.5V8.5h11.2c3.5 0 5.8 1.8 5.8 4.7 0 2.8-2.3 4.6-5.8 4.6H12" stroke="#8BE0CD" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18v5.5M18.5 23.5h6" stroke="#8BE0CD" stroke-width="2.1" stroke-linecap="round"/><circle cx="24.8" cy="8" r="2" fill="#8BE0CD"/></svg></div><div><div class="brand-name">НАЧИСЛО</div><div class="brand-sub">УЧЁТ ДОХОДОВ И ВЫПЛАТ</div></div></div>
 <header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><button id="mn" class="month-trigger" type="button" aria-label="Выбрать месяц"></button><button class="nv" id="nx" aria-label="Следующий месяц">›</button><input id="jumpDate" type="month" aria-label="Выбрать месяц" tabindex="-1"><div class="month-picker" id="monthPicker" hidden><div class="month-picker-head"><button type="button" id="yearPrev" aria-label="Предыдущий год">‹</button><strong id="pickerYear"></strong><button type="button" id="yearNext" aria-label="Следующий год">›</button></div><div class="month-grid" id="monthGrid"></div></div></div><button class="nv" id="mo" type="button" aria-label="Открыть меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
 <nav class="tabs"><button class="tab active" id="tabSalary" type="button">Зарплата</button><button class="tab" id="tabReceived" type="button">Итог полученный</button></nav>
@@ -184,6 +201,7 @@ details p{line-height:1.55}
 <div><dt>Осталось получить</dt><dd class="bl" id="rm"></dd></div>
 <div><dt>Заказ-нарядов</dt><dd id="cn"></dd></div>
 </dl>
+<div class="report-actions"><button class="ghost" id="createReport" type="button">Создать отчёт для руководителя</button><p class="lb" id="reportCreateStatus" role="status"></p></div>
 <div class="pb" id="pb" hidden></div>
 <h2>Выплаты</h2>
 <div id="pays"></div>
@@ -725,7 +743,98 @@ async function recognize(b){
   const car=[make,model].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
   return clean({no,d,c:car});
 }
-render();
+
+function encodeReport(value){
+  const bytes=new TextEncoder().encode(JSON.stringify(value));let binary='';
+  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeReport(value){
+  const b=value.replace(/-/g,'+').replace(/_/g,'/'),binary=atob(b+'='.repeat((4-b.length%4)%4));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
+}
+function reportSnapshot(){
+  return {v:1,month:M,tax:Number(S.tax)||0,orders:S.orders.filter(o=>o.d.startsWith(M)).map(o=>({
+    no:String(o.no||''),d:o.d,c:String(o.c||''),
+    i:(Array.isArray(o.i)?o.i:[]).map(i=>({n:String(i.n||''),p:i.p==null?null:Number(i.p),r:i.r==null?25:Number(i.r)}))
+  }))};
+}
+function reportLink(data){return location.href.split('#')[0]+'#report='+encodeReport(data)}
+async function copyText(value){
+  if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(value);return}
+  const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();
+  const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy_failed');
+}
+function reportTotals(data){
+  let gross=0,base=0;
+  data.orders.forEach(o=>o.i.forEach(i=>{const p=Number(i.p),r=Number(i.r);if(i.p!=null&&Number.isFinite(p)&&p>=0&&Number.isFinite(r)){base+=p;gross+=p*r/100}}));
+  const tax=gross*(Number(data.tax)||0)/100;return {base,gross,tax,net:gross-tax};
+}
+function updateReportTotals(data){
+  const t=reportTotals(data);$('reportBase').textContent=f(t.base);$('reportGross').textContent=f(t.gross);
+  $('reportTax').textContent='− '+f(t.tax);$('reportNet').textContent=f(t.net);
+}
+function renderSharedReport(data){
+  document.title='Отчёт для руководителя — НАЧИСЛО';
+  [...document.querySelector('main').children].forEach(node=>{node.hidden=node.id!=='reportView'});
+  const view=$('reportView'),monthDate=new Date(data.month+'-01T00:00:00');
+  const monthLabel=monthDate.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+  const safeData=JSON.parse(JSON.stringify(data));
+  view.innerHTML='<div class="report-top"><div><div class="report-brand">НАЧИСЛО · ОТЧЁТ</div><h1 style="font-size:1.45rem;margin:.45rem 0;text-transform:capitalize">'+e(monthLabel)+'</h1><div class="report-muted">Отдельная копия данных месяца</div></div></div>'+
+    '<div class="report-note">Это отдельный отчёт. Изменения цен и процентов здесь не затрагивают исходные данные в приложении. После правок нажмите кнопку внизу и отправьте обновлённую ссылку обратно. Любой, у кого есть ссылка, сможет открыть этот отчёт.</div>'+
+    '<div id="reportOrders"></div><div class="report-card"><div class="report-total"><span>Сумма цен работ</span><strong id="reportBase">0 ₽</strong></div><div class="report-total"><span>Заработок по процентам</span><strong id="reportGross">0 ₽</strong></div><div class="report-total"><span>НДС · '+nf(safeData.tax)+'%</span><strong id="reportTax">0 ₽</strong></div><div class="report-total report-final"><strong>Итого после НДС</strong><strong id="reportNet">0 ₽</strong></div></div>'+
+    '<button class="pri" id="reportCopy" type="button">Скопировать ссылку с изменениями</button><p id="reportStatus" role="status"></p>';
+  const list=$('reportOrders');
+  if(!safeData.orders.length)list.innerHTML='<p class="report-muted">За этот месяц заказ-нарядов нет.</p>';
+  safeData.orders.forEach(o=>{
+    const card=document.createElement('article');card.className='report-card';
+    const date=/^\d{4}-\d{2}-\d{2}$/.test(o.d)?new Date(o.d+'T00:00:00').toLocaleDateString('ru-RU'):'';
+    card.innerHTML='<div class="report-order-title">'+e(o.c||'Без названия')+'</div><div class="report-muted">'+e(date)+(o.no?' · № '+e(o.no):'')+'</div><div class="report-labels"><span>Работа</span><span style="text-align:right">Цена, ₽</span><span style="text-align:right">Процент</span></div>';
+    o.i.forEach(it=>{
+      const row=document.createElement('div');row.className='report-line';
+      const work=document.createElement('span');work.className='report-work';work.textContent=it.n||'Работа';
+      const price=document.createElement('input');price.type='number';price.min='0';price.step='0.01';price.inputMode='decimal';price.placeholder='Цена';price.value=it.p==null?'':it.p;price.setAttribute('aria-label','Цена: '+(it.n||'работа'));
+      const percent=document.createElement('input');percent.type='number';percent.step='0.01';percent.inputMode='decimal';percent.value=it.r;percent.setAttribute('aria-label','Процент: '+(it.n||'работа'));
+      price.addEventListener('input',()=>{it.p=price.value.trim()===''?null:Number(price.value);updateReportTotals(safeData)});
+      percent.addEventListener('input',()=>{it.r=percent.value.trim()===''?0:Number(percent.value);updateReportTotals(safeData)});
+      row.append(work,price,percent);card.appendChild(row);
+    });
+    list.appendChild(card);
+  });
+  updateReportTotals(safeData);
+  $('reportCopy').onclick=async()=>{
+    const status=$('reportStatus');status.textContent='Готовлю ссылку…';
+    try{await copyText(reportLink(safeData));status.textContent='Обновлённая ссылка скопирована. Отправьте её обратно.'}
+    catch(x){status.textContent='Не удалось скопировать автоматически. Попробуйте открыть страницу в обычном браузере.'}
+  };
+}
+function initReportSharing(){
+  const match=location.hash.match(/^#report=(.+)$/);
+  if(match){
+    try{
+      const data=decodeReport(match[1]);
+      if(data&&data.v===1&&/^\d{4}-\d{2}$/.test(data.month)&&Array.isArray(data.orders)&&Number.isFinite(Number(data.tax))&&data.tax>=0&&data.tax<=100&&data.orders.length<=500){
+        data.orders=data.orders.map(o=>({no:String(o.no||''),d:String(o.d||''),c:String(o.c||''),i:(Array.isArray(o.i)?o.i:[]).slice(0,200).map(i=>({n:String(i.n||''),p:i.p==null?null:Number(i.p),r:Number(i.r==null?25:i.r)}))}));
+        if(data.orders.some(o=>o.i.some(i=>(i.p!==null&&(!Number.isFinite(i.p)||i.p<0))||!Number.isFinite(i.r))))throw new Error('bad_data');
+        renderSharedReport(data);return true;
+      }
+    }catch(x){}
+    [...document.querySelector('main').children].forEach(node=>{node.hidden=node.id!=='reportView'});
+    $('reportView').hidden=false;$('reportView').innerHTML='<div class="report-card"><h2>Не удалось открыть отчёт</h2><p class="report-muted">Ссылка повреждена или данные отчёта имеют неверный формат.</p></div>';
+    return true;
+  }
+  $('createReport').onclick=async()=>{
+    const status=$('reportCreateStatus');status.textContent='Создаю отдельную копию…';
+    try{
+      const link=reportLink(reportSnapshot());
+      if(link.length>30000){status.textContent='Отчёт слишком большой для одной ссылки. Попробуйте сократить число заказ-нарядов в месяце.';return}
+      await copyText(link);status.textContent='Ссылка скопирована. Отправьте её руководителю.';
+    }catch(x){status.textContent='Не удалось скопировать ссылку. Откройте приложение в обычном браузере и попробуйте ещё раз.'}
+  };
+  return false;
+}
+
+if(!initReportSharing())render();
 </script>
 </body>
 </html>
