@@ -119,6 +119,12 @@ li{border-color:#26333d}
 details{border:1px solid #283640;border-radius:12px;padding:.05rem .85rem;margin:.6rem 0;background:#11181e}
 summary{font-weight:550;color:#d4e0e5}
 details p{line-height:1.55}
+.install-guide{padding:.15rem 0 .45rem}
+.install-step{margin:.65rem 0;padding:.8rem .85rem;border:1px solid #2a3943;border-radius:12px;background:linear-gradient(145deg,#172129,#11181e)}
+.install-step strong{display:block;color:#dcebe7;margin-bottom:.35rem}
+.install-step ol{margin:.35rem 0 0;padding-left:1.25rem;color:#c0cbd2}
+.install-step li{display:list-item;border:0;padding:.2rem 0;line-height:1.5}
+.install-note{font-size:.82rem;color:#8995a3;margin:.6rem .1rem 0}
 .brand-footer{margin:2.2rem 0 1rem;padding:1rem 0 1.2rem;border-top:1px solid var(--ln);color:var(--mu);font-size:.85rem}
 .brand-footer strong{color:var(--ink);font-weight:600}
 .brand-footer a{color:#80d9c6;text-decoration:none}
@@ -205,9 +211,30 @@ details p{line-height:1.55}
 <button class="ghost" id="rs" type="button">Загрузить копию данных</button>
 <input id="rf" type="file" accept=".json,application/json" hidden>
 <p class="lb" id="xm" role="status"></p>
-<details><summary>Как добавить на главный экран</summary>
-<p>Открывайте сайт в браузере на телефоне или компьютере.</p>
-<p>Данные хранятся отдельно в браузере каждого устройства. Для переноса используйте резервную копию.</p></details>
+<details class="install-help"><summary>Как добавить на главный экран</summary>
+<div class="install-guide">
+  <div class="install-step">
+    <strong>iPhone · Safari</strong>
+    <ol>
+      <li>Откройте сайт именно в Safari.</li>
+      <li>Нажмите кнопку «Поделиться» — значок квадрата со стрелкой вверх.</li>
+      <li>Прокрутите меню и выберите «На экран Домой».</li>
+      <li>Нажмите «Добавить» в правом верхнем углу.</li>
+    </ol>
+    <p class="install-note">Если пункта «На экран Домой» нет, прокрутите список действий вниз, нажмите «Изменить действия» и добавьте этот пункт.</p>
+  </div>
+  <div class="install-step">
+    <strong>Android · Chrome</strong>
+    <ol>
+      <li>Откройте сайт в Chrome.</li>
+      <li>Нажмите меню с тремя точками в правом верхнем углу.</li>
+      <li>Выберите «Добавить на главный экран» или «Установить приложение».</li>
+      <li>Подтвердите нажатием «Добавить» или «Установить».</li>
+    </ol>
+  </div>
+  <p class="install-note">Это ярлык веб-приложения на главном экране, а не загрузка из App Store или Google Play. Данные хранятся отдельно в браузере каждого устройства. Для переноса используйте резервную копию.</p>
+</div>
+</details>
 </section>
 <section id="receivedView" hidden>
 <h2>Итог полученный</h2><div class="big" id="receivedSum">0 ₽</div><div class="lb">Фактически получено за выбранный месяц</div>
