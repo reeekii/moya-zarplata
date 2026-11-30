@@ -1,0 +1,16 @@
+{
+  "name": "moya-zarplata-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android build wrapper for Moya Zarplata",
+  "scripts": {
+    "build:web": "mkdir -p www && cp index.html manifest.webmanifest sw.js icon-180.png icon-192.png icon-512.png www/"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
