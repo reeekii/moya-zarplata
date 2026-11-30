@@ -364,7 +364,7 @@ details p{line-height:1.55}
 <div class="sheet" id="sh" hidden><div class="in">
 <h2 id="st">Заказ-наряд</h2>
 <div class="g2"><label>№ заказ-наряда<div class="number-field"><div class="prefix-picker"><button class="number-prefix" id="prefixToggle" type="button" aria-expanded="false">— ▾</button><div class="prefix-menu" id="prefixMenu" hidden><div id="prefixOptions"></div><button class="prefix-add" id="prefixAdd" type="button">＋ Добавить слово</button><div class="prefix-new" id="prefixNew" hidden><input id="prefixInput" maxlength="24" placeholder="Введите слово"><button id="prefixSave" type="button">Сохранить</button></div></div></div><input id="no" inputmode="text" placeholder="Номер"></div></label><label>Дата<input id="d" type="date"></label></div>
-<label>Авто<input id="c" placeholder="Например, Haval F7"></label>
+<label>Авто (необязательно)<input id="c" placeholder="Например, Haval F7"></label>
 <h2>Работы</h2>
 <div id="rows"></div>
 <div class="ch" id="chips"></div>
@@ -481,7 +481,7 @@ function render(){
       const v=i.p*i.r/100;s+=v;
       return `<li><span>${e(i.n)}</span><b>${f(v)}</b><small>${nf(i.p)} × ${i.r}%</small></li>`}).join('');
     gross+=s;
-    return `<article class="o" data-id="${e(o.id)}"><button class="oh"><span class="car">${e(o.c||'Без названия')}</span><span class="sm">${f(s)}</span><span class="mt"><span>${dt(o.d)}</span>${o.no?`<span>№ ${e(o.no)}</span>`:''}</span></button><ul>${li}</ul></article>`}).join('');
+    return `<article class="o" data-id="${e(o.id)}"><button class="oh"><span class="car">${e(o.c||'Работа')}</span><span class="sm">${f(s)}</span><span class="mt"><span>${dt(o.d)}</span>${o.no?`<span>№ ${e(o.no)}</span>`:''}</span></button><ul>${li}</ul></article>`}).join('');
   const tax=gross*S.tax/100;
   const ps=S.pays.filter(p=>p.d.startsWith(M)).sort((a,b)=>b.d.localeCompare(a.d));
   const paid=ps.reduce((s,p)=>s+(Number(p.a)||0),0);
@@ -858,7 +858,7 @@ function renderSharedReport(data){
   safeData.orders.forEach((o,orderIndex)=>{
     const card=document.createElement('article');card.className='report-card';
     const date=/^\d{4}-\d{2}-\d{2}$/.test(o.d)?new Date(o.d+'T00:00:00').toLocaleDateString('ru-RU'):'';
-    card.innerHTML='<div class="report-order-title">'+e(o.c||'Без названия')+'</div><div class="report-muted">'+e(date)+(o.no?' · № '+e(o.no):'')+'</div><div class="report-labels"><span>Работа</span><span style="text-align:right">Цена, ₽</span><span style="text-align:right">Процент</span></div>';
+    card.innerHTML='<div class="report-order-title">'+e(o.c||'Работа')+'</div><div class="report-muted">'+e(date)+(o.no?' · № '+e(o.no):'')+'</div><div class="report-labels"><span>Работа</span><span style="text-align:right">Цена, ₽</span><span style="text-align:right">Процент</span></div>';
     o.i.forEach(it=>{
       const row=document.createElement('div');row.className='report-line';
       const work=document.createElement('span');work.className='report-work';work.textContent=it.n||'Работа';
