@@ -129,6 +129,25 @@ details p{line-height:1.55}
 .legal li{display:list-item;border:0;padding:.12rem 0}
 @media(min-width:600px){main{padding-left:1.4rem;padding-right:1.4rem}.brand{padding-top:1.4rem}}
 
+
+.stats-panel{margin:1.55rem 0 1.8rem}
+.stats-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.stats-head h2{margin:0 0 .15rem}
+.stats-period{font-size:.67rem;letter-spacing:.13em;color:#8ca49f;border:1px solid #2e4946;border-radius:99px;padding:.3rem .55rem}
+.stats-cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.stat-card{min-width:0;padding:.85rem .8rem;border:1px solid #2a3943;border-radius:13px;background:linear-gradient(145deg,#172129,#11181e)}
+.stat-card span,.stat-card small{display:block;color:var(--mu);font-size:.78rem}
+.stat-card strong{display:block;margin:.42rem 0 .2rem;color:#e8f4f0;font-size:1.18rem;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-card small{font-size:.7rem}
+.chart-card{margin-top:.65rem;padding:.85rem .75rem .7rem;border:1px solid #2a3943;border-radius:14px;background:linear-gradient(145deg,#151e25,#10171d)}
+.chart-legend{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;color:#aab7c1;font-size:.75rem;margin-bottom:.35rem}
+.chart-legend span{display:flex;align-items:center;gap:.38rem}
+.legend-dot{display:inline-block;width:.48rem;height:.48rem;border-radius:50%}
+.legend-dot.earned{background:#70d8c1}.legend-dot.received{background:#7897c5}
+.income-chart{width:100%;overflow:hidden}
+.income-chart svg{display:block;width:100%;height:auto;max-height:190px}
+.chart-note{font-size:.7rem;line-height:1.45;color:#778692;margin-top:.25rem}
+
 </style>
 </head>
 <body>
@@ -147,6 +166,19 @@ details p{line-height:1.55}
 <div><dt>Заказ-нарядов</dt><dd id="cn"></dd></div>
 </dl>
 <div class="pb" id="pb" hidden></div>
+<div class="stats-panel">
+  <div class="stats-head"><div><h2>Статистика</h2><div class="lb">Динамика за 6 месяцев</div></div><span class="stats-period">6 МЕС.</span></div>
+  <div class="stats-cards">
+    <div class="stat-card"><span>Среднее начисление</span><strong id="statAvg">0 ₽</strong><small>после НДС за месяц</small></div>
+    <div class="stat-card"><span>Лучший месяц</span><strong id="statBest">—</strong><small id="statBestMonth">за выбранный период</small></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-legend"><span><i class="legend-dot earned"></i>Начислено</span><span><i class="legend-dot received"></i>Получено</span></div>
+    <div id="incomeChart" class="income-chart"><p class="em">Пока недостаточно данных для графика.</p></div>
+    <div class="chart-note">Начислено — сумма после НДС. Получено — суммы из вкладки «Итог полученный».</div>
+  </div>
+</div>
+
 <h2>Выплаты</h2>
 <div id="pays"></div>
 <div class="pf"><input id="pa" inputmode="decimal" placeholder="Сумма, ₽" aria-label="Сумма выплаты"><input id="pd" type="date" aria-label="Дата выплаты"><input class="w" id="pnn" placeholder="Например, аванс" aria-label="Комментарий"><button class="pri w" id="pad">Добавить выплату</button></div>
@@ -247,6 +279,46 @@ if(!Array.isArray(S.received))S.received=[];
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}};
 const dt=d=>new Date(d+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
 
+
+function renderStats(){
+  const months=[];
+  const [yy,mm]=M.split('-').map(Number);
+  for(let k=5;k>=0;k--){
+    const d=new Date(yy,mm-1-k,1);
+    months.push(ym(d));
+  }
+  const data=months.map(key=>{
+    const orders=S.orders.filter(o=>o.d.startsWith(key));
+    const gross=orders.reduce((sum,o)=>sum+o.i.reduce((v,i)=>v+(i.p==null?0:Number(i.p)*Number(i.r||0)/100),0),0);
+    const net=gross*(1-(Number(S.tax)||0)/100);
+    const received=S.received.filter(p=>p.d.startsWith(key)).reduce((sum,p)=>sum+(Number(p.a)||0),0);
+    const date=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-1,1);
+    return {key,net,received,label:date.toLocaleDateString('ru-RU',{month:'short'}).replace('.','')};
+  });
+  const avg=data.reduce((s,x)=>s+x.net,0)/data.length;
+  const best=data.reduce((a,b)=>b.net>a.net?b:a,data[0]);
+  $('statAvg').textContent=f(avg);
+  $('statBest').textContent=best&&best.net>0?f(best.net):'—';
+  $('statBestMonth').textContent=best&&best.net>0?new Date(Number(best.key.slice(0,4)),Number(best.key.slice(5,7))-1,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}):'пока нет начислений';
+  const max=Math.max(1,...data.flatMap(x=>[x.net,x.received]));
+  const top=Math.ceil(max/4/1000)*1000||1000;
+  const ceiling=top*4;
+  const base=119,chartH=91,left=29,right=354;
+  const grid=[0,1,2,3,4].map(n=>{
+    const y=base-chartH*n/4;
+    const label=n===0?'0':(ceiling*n/4>=1000?Math.round(ceiling*n/4/1000)+'к':Math.round(ceiling*n/4));
+    return '<line x1="'+left+'" y1="'+y+'" x2="'+right+'" y2="'+y+'" stroke="#2a3943" stroke-width="1"/><text x="24" y="'+(y+3)+'" text-anchor="end" fill="#72818d" font-size="8">'+label+'</text>';
+  }).join('');
+  const bars=data.map((x,i)=>{
+    const gx=42+i*52;
+    const h1=x.net/ceiling*chartH,h2=x.received/ceiling*chartH;
+    return '<rect x="'+gx+'" y="'+(base-h1)+'" width="13" height="'+Math.max(0,h1)+'" rx="3" fill="#70d8c1"><title>'+x.label+': начислено '+f(x.net)+'</title></rect>'+
+      '<rect x="'+(gx+16)+'" y="'+(base-h2)+'" width="13" height="'+Math.max(0,h2)+'" rx="3" fill="#7897c5"><title>'+x.label+': получено '+f(x.received)+'</title></rect>'+
+      '<text x="'+(gx+14)+'" y="139" text-anchor="middle" fill="#91a0aa" font-size="9">'+e(x.label)+'</text>';
+  }).join('');
+  $('incomeChart').innerHTML='<svg viewBox="0 0 360 148" role="img" aria-label="График начислений и фактически полученных сумм за шесть месяцев">'+grid+bars+'</svg>';
+}
+
 function render(){
   const [y,m]=M.split('-');
   const t=new Date(+y,m-1,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).replace(' г.','');
@@ -277,6 +349,7 @@ function render(){
   $('pb').hidden=!pend;
   if(pend)$('pb').textContent=`Работ без цены: ${pend}. Они не вошли в сумму. Откройте заказ-наряд и впишите цену, когда её узнаете.`;
   $('ls').innerHTML=html||'<p class="em">В этом месяце заказ-нарядов пока нет. Нажмите «Добавить заказ-наряд».</p>';
+  renderStats();
 }
 
 function prices(){const p={};PRE.forEach(a=>p[a[0]]=a[1]);S.orders.forEach(o=>o.i.forEach(i=>{if(i.n&&i.p)p[i.n]=i.p}));return p}
