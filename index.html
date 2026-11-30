@@ -603,7 +603,7 @@ $('xf').onchange=async()=>{
 
 $('bk').onclick=()=>{dl.save({filename:'zarplata_'+today()+'.json',data:JSON.stringify(S)});$('xm').textContent='Копия сохранена.'};
 $('rs').onclick=()=>$('rf').click();
-const validISODate=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v};
+const validISODate=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const p=v.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]};
 function validateBackup(j){
  if(!j||typeof j!=='object'||!Array.isArray(j.orders))throw new Error('Неверная структура файла');
  const tax=j.tax==null?0:Number(j.tax);
