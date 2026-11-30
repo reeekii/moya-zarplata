@@ -66,7 +66,7 @@ dd.bl{font-weight:600}
 #ph{width:auto;padding:0 1.2rem}
 .toast{position:fixed;left:1rem;right:1rem;max-width:32rem;margin:0 auto;bottom:calc(5rem + env(safe-area-inset-bottom,0px));z-index:30;padding:.7rem .9rem;border-radius:10px;background:var(--ink);color:var(--bg);text-align:center}
 #im,#xl,#bk,#rs{width:100%;margin-top:.5rem}
-.mw{display:flex;align-items:center;gap:.6rem}.jump-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;flex:0 0 2.75rem}.jump-wrap .nv{width:100%;height:100%;font-size:1.15rem}.jump-wrap input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:0}#mo{position:relative;z-index:8;flex:0 0 2.75rem}header .mw{min-width:0}.menu{z-index:9}
+.mw{display:flex;align-items:center;gap:.55rem;min-width:0}.month-trigger{min-width:0;flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.05rem;font-weight:600;text-align:center;padding:.5rem .1rem;border-radius:8px;cursor:pointer;white-space:nowrap}#jumpDate{position:absolute;width:1px;height:1px;left:0;top:0;opacity:0;pointer-events:none}#mo{position:relative;z-index:12;flex:0 0 3.5rem;width:3.5rem;height:3.5rem;font-size:1.65rem;touch-action:manipulation}.menu{z-index:13;min-width:min(18rem,calc(100vw - 2rem));right:0}
 .menu{position:absolute;right:0;top:calc(100% - .2rem);z-index:6;min-width:16rem;background:var(--sf);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
 .menu button{display:block;width:100%;min-height:3rem;padding:.5rem .9rem;border:0;border-top:1px solid var(--ln);background:none;text-align:left;cursor:pointer}
 .menu button:first-child{border-top:0}
@@ -78,7 +78,7 @@ summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center}
 </head>
 <body>
 <main>
-<header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><b id="mn"></b><button class="nv" id="nx" aria-label="Следующий месяц">›</button><span class="jump-wrap"><button class="nv" type="button" aria-label="Выбрать месяц и дату">▦</button><input id="jumpDate" type="date" aria-label="Выбрать месяц и дату"></span></div><button class="nv" id="mo" type="button" aria-label="Меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
+<header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><button id="mn" class="month-trigger" type="button" aria-label="Выбрать месяц и дату"></button><button class="nv" id="nx" aria-label="Следующий месяц">›</button><input id="jumpDate" type="date" aria-label="Выбрать месяц и дату" tabindex="-1"></div><button class="nv" id="mo" type="button" aria-label="Открыть меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
 <nav class="tabs"><button class="tab active" id="tabSalary" type="button">Зарплата</button><button class="tab" id="tabReceived" type="button">Итог полученный</button></nav>
 <section id="salaryView">
 <div class="big" id="sum"></div>
@@ -213,6 +213,7 @@ const closeForm=()=>{$('sh').hidden=true;$('hn').textContent=''};
 
 $('pv').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m-2,1));render()};
 $('jumpDate').value=today();
+$('mn').onclick=()=>{const picker=$('jumpDate');try{if(typeof picker.showPicker==='function')picker.showPicker();else{picker.focus();picker.click()}}catch(x){picker.focus();picker.click()}};
 $('jumpDate').onchange=()=>{if(!$('jumpDate').value)return;M=$('jumpDate').value.slice(0,7);render()};
 $('nx').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m,1));render()};
 $('add').onclick=()=>openForm(null);
