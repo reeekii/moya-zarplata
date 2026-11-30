@@ -138,6 +138,7 @@ details p{line-height:1.55}
 @media(min-width:600px){main{padding-left:1.4rem;padding-right:1.4rem}.brand{padding-top:1.4rem}}
 
 
+.received-section{margin:1.8rem 0 1.2rem;padding-top:.25rem;border-top:1px solid var(--ln)}
 .stats-panel{margin:1.55rem 0 1.8rem}
 .stats-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
 .stats-head h2{margin:0 0 .15rem}
@@ -203,7 +204,6 @@ details p{line-height:1.55}
 <section id="reportView" hidden></section>
 <div class="brand" aria-label="Начисло"><div class="brand-mark"><img src="./logo-icon.svg" width="29" height="29" alt="" aria-hidden="true"></div><div><div class="brand-name">НАЧИСЛО</div><div class="brand-sub">УЧЁТ ДОХОДОВ И ВЫПЛАТ</div></div></div>
 <header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><button id="mn" class="month-trigger" type="button" aria-label="Выбрать месяц"></button><button class="nv" id="nx" aria-label="Следующий месяц">›</button><input id="jumpDate" type="month" aria-label="Выбрать месяц" tabindex="-1"><div class="month-picker" id="monthPicker" hidden><div class="month-picker-head"><button type="button" id="yearPrev" aria-label="Предыдущий год">‹</button><strong id="pickerYear"></strong><button type="button" id="yearNext" aria-label="Следующий год">›</button></div><div class="month-grid" id="monthGrid"></div></div></div><button class="nv" id="mo" type="button" aria-label="Открыть меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
-<nav class="tabs"><button class="tab active" id="tabSalary" type="button">Зарплата</button><button class="tab" id="tabReceived" type="button">Итог полученный</button></nav>
 <section id="salaryView">
 <div class="big" id="sum"></div>
 <div class="lb">на руки за месяц</div>
@@ -220,6 +220,14 @@ details p{line-height:1.55}
 <div id="pays"></div>
 <div class="pf"><input id="pa" inputmode="decimal" placeholder="Сумма, ₽" aria-label="Сумма выплаты"><input id="pd" type="date" aria-label="Дата выплаты"><input class="w" id="pnn" placeholder="Например, аванс" aria-label="Комментарий"><button class="pri w" id="pad">Добавить выплату</button></div>
 
+<div class="received-section">
+<h2>Итог полученный</h2>
+<div class="big" id="receivedSum">0 ₽</div><div class="lb">Всего фактически получено за выбранный месяц</div>
+<dl><div><dt>Записей</dt><dd id="receivedCount">0</dd></div></dl>
+<div id="receivedList"></div>
+<div class="pf"><input id="receivedAmount" inputmode="decimal" placeholder="Получено, ₽" aria-label="Фактически полученная сумма"><input id="receivedDate" type="date" aria-label="Дата получения"><input class="w" id="receivedNote" placeholder="Комментарий" aria-label="Комментарий"><button class="pri w" id="receivedAdd" type="button">Добавить полученную сумму</button></div>
+</div>
+
 <div class="stats-panel">
   <div class="stats-head"><div><h2>Статистика</h2><div class="lb">Динамика за 6 месяцев</div></div><span class="stats-period">6 МЕС.</span></div>
   <div class="stats-cards">
@@ -229,7 +237,7 @@ details p{line-height:1.55}
   <div class="chart-card">
     <div class="chart-legend"><span><i class="legend-dot earned"></i>Начислено</span><span><i class="legend-dot received"></i>Получено</span></div>
     <div id="incomeChart" class="income-chart"><p class="em">Пока недостаточно данных для графика.</p></div>
-    <div class="chart-note">Начислено — сумма после НДС. Получено — суммы из вкладки «Итог полученный».</div>
+    <div class="chart-note">Начислено — сумма после НДС. Получено — сумма всех записей в блоке «Итог полученный».</div>
   </div>
 </div>
 
@@ -267,11 +275,6 @@ details p{line-height:1.55}
   <p class="install-note">Это ярлык веб-приложения на главном экране, а не загрузка из App Store или Google Play. Данные хранятся отдельно в браузере каждого устройства. Для переноса используйте резервную копию.</p>
 </div>
 </details>
-</section>
-<section id="receivedView" hidden>
-<h2>Итог полученный</h2><div class="big" id="receivedSum">0 ₽</div><div class="lb">Фактически получено за выбранный месяц</div>
-<dl><div><dt>Записей</dt><dd id="receivedCount">0</dd></div></dl><div id="receivedList"></div>
-<div class="pf"><input id="receivedAmount" inputmode="decimal" placeholder="Получено, ₽" aria-label="Фактически полученная сумма"><input id="receivedDate" type="date" aria-label="Дата получения"><input class="w" id="receivedNote" placeholder="Комментарий" aria-label="Комментарий"><button class="pri w" id="receivedAdd" type="button">Добавить полученную сумму</button></div>
 </section>
 
 <footer class="brand-footer">
@@ -340,7 +343,7 @@ const ym=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
 const today=()=>{const t=new Date();return ym(t)+'-'+String(t.getDate()).padStart(2,'0')};
 const PRE=[['Капот',10000],['Бампер',10000],['Крыло',10000],['Дверь',15000],['Крыша',15000],['Багажник',15000],['Фары',3000],['Стойки',2000],['Зеркала',4000],['Полировка',10000]];
 const dl={save:o=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.data]));a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return Promise.resolve()}};
-const K='zp-v1';let S=null,M=ym(new Date()),cur=null,delArmed=false;let activeTab='salary';
+const K='zp-v1';let S=null,M=ym(new Date()),cur=null,delArmed=false;
 const orderMonth=o=>o.month||String(o.d||'').slice(0,7);
 try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
 if(!S||!Array.isArray(S.orders)){S={tax:0,orders:[],pays:[]}}
@@ -515,8 +518,6 @@ $('receivedAdd').onclick=()=>{
   if(!save())return;$('receivedAmount').value='';$('receivedNote').value='';M=d.slice(0,7);render();
 };
 $('receivedList').onclick=ev=>{const b=ev.target.closest('.x');if(!b)return;if(!b.dataset.a){b.dataset.a=1;b.textContent='Удалить?';return}S.received=S.received.filter(p=>p.id!==b.dataset.id);save();render()};
-$('tabSalary').onclick=()=>setTab('salary');$('tabReceived').onclick=()=>setTab('received');
-function setTab(tab){activeTab=tab;$('salaryView').hidden=tab!=='salary';$('receivedView').hidden=tab!=='received';$('tabSalary').classList.toggle('active',tab==='salary');$('tabReceived').classList.toggle('active',tab==='received');document.querySelector('.fab').hidden=tab!=='salary'}
 $('pad').onclick=()=>{
   const a=num($('pa').value),d=$('pd').value;
   if(a==null||a<=0||!d){$('pa').focus();return}
