@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Моя зарплата</title>
 <meta name="theme-color" content="#0b5f8a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Зарплата">
 
 
 <style>
@@ -78,8 +75,6 @@ details{margin-top:.8rem;color:var(--mu);font-size:.93rem}
 summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
 </head>
 <body>
 <main>
@@ -270,16 +265,19 @@ $('xl').onclick=async()=>{
   try{
     const gr=k=>S.orders.filter(o=>o.d.startsWith(k)).reduce((s,o)=>s+o.i.reduce((q,i)=>q+(i.p==null?0:i.p*i.r/100),0),0);
     const py=k=>S.pays.filter(p=>p.d.startsWith(k)).reduce((s,p)=>s+p.a,0);
-    const ms=[...new Set([...S.orders,...S.pays].map(x=>x.d.slice(0,7)))].sort();
-    const T=[['Месяц','Начислено','Удержание','Выдано','Осталось получить']];
-    ms.forEach(k=>{const a=gr(k),t=a*S.tax/100,v=py(k);T.push([k,a,t,v,a-t-v])});
+    const rc=k=>S.received.filter(p=>p.d.startsWith(k)).reduce((s,p)=>s+p.a,0);
+    const ms=[...new Set([...S.orders,...S.pays,...S.received].map(x=>x.d.slice(0,7)))].sort();
+    const T=[['Месяц','Начислено','НДС','Выдано','Осталось получить','Фактически получено']];
+    ms.forEach(k=>{const a=gr(k),t=a*S.tax/100,v=py(k);T.push([k,a,t,v,a-t-v,rc(k)])});
     const W=[['Месяц','Заказ-наряд','Дата','Авто','Работа','Цена','%','Заработок']];
     [...S.orders].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>o.i.forEach(i=>W.push([o.d.slice(0,7),o.no,o.d,o.c,i.n,i.p,i.r,i.p==null?null:i.p*i.r/100])));
     const P=[['Дата','Комментарий','Сумма']];
     [...S.pays].sort((a,b)=>a.d.localeCompare(b.d)).forEach(p=>P.push([p.d,p.n,p.a]));
-    if(typeof XLSX==='undefined'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';await dl.save({filename:'Зарплата_'+today()+'.csv',data:'\ufeff'+[...W,[],...P].map(r=>r.map(q).join(';')).join('\r\n')});m.textContent='Таблица сохранена (CSV).';return}
+    const R=[['Дата','Комментарий','Фактически получено']];
+    [...S.received].sort((a,b)=>a.d.localeCompare(b.d)).forEach(p=>R.push([p.d,p.n,p.a]));
+    if(typeof XLSX==='undefined'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';await dl.save({filename:'Зарплата_'+today()+'.csv',data:'\ufeff'+[...T,[],...W,[],...P,[],...R].map(r=>r.map(q).join(';')).join('\r\n')});m.textContent='Таблица сохранена (CSV).';return}
     const wb=XLSX.utils.book_new();
-    [['Итоги',T],['Работы',W],['Выплаты',P]].forEach(([n,a])=>{const s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,s,n)});
+    [['Итоги',T],['Работы',W],['Выплаты',P],['Итог полученный',R]].forEach(([n,a])=>{const s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,s,n)});
     await dl.save({filename:'Зарплата_'+today()+'.xlsx',data:XLSX.write(wb,{type:'array',bookType:'xlsx'})});
     m.textContent='Таблица сохранена.';
   }catch(x){
@@ -287,12 +285,6 @@ $('xl').onclick=async()=>{
     m.textContent=c==='declined'?'Сохранение отменено.':c==='host_unavailable'?'В этом приложении сохранить файл нельзя. Откройте страницу в браузере.':'Не удалось сохранить таблицу.';
   }
 };
-try{
-  const cv=document.createElement('canvas');cv.width=cv.height=180;
-  const g=cv.getContext('2d');g.fillStyle='#0b5f8a';g.fillRect(0,0,180,180);
-  g.fillStyle='#fff';g.font='600 110px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('₽',90,98);
-  const ic=document.createElement('link');ic.rel='apple-touch-icon';ic.href=cv.toDataURL('image/png');document.head.appendChild(ic);
-}catch(x){}
 let arm=null;
 const mu=$('mu');
 const resetMenu=()=>{arm=null;$('cm').textContent='Очистить месяц';$('ca').textContent='Очистить всё'};
