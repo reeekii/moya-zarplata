@@ -773,6 +773,10 @@ function reportTotals(data){
 function updateReportTotals(data){
   const t=reportTotals(data);$('reportBase').textContent=f(t.base);$('reportGross').textContent=f(t.gross);
   $('reportTax').textContent='− '+f(t.tax);$('reportNet').textContent=f(t.net);
+  data.orders.forEach((order,index)=>{
+    const total=order.i.reduce((sum,item)=>sum+(item.p==null?0:Number(item.p)*Number(item.r||0)/100),0);
+    const target=$('reportOrderTotal_'+index);if(target)target.textContent=f(total);
+  });
 }
 function renderSharedReport(data){
   document.title='Отчёт для руководителя — НАЧИСЛО';
@@ -786,7 +790,7 @@ function renderSharedReport(data){
     '<button class="pri" id="reportCopy" type="button">Скопировать ссылку с изменениями</button><p id="reportStatus" role="status"></p>';
   const list=$('reportOrders');
   if(!safeData.orders.length)list.innerHTML='<p class="report-muted">За этот месяц заказ-нарядов нет.</p>';
-  safeData.orders.forEach(o=>{
+  safeData.orders.forEach((o,orderIndex)=>{
     const card=document.createElement('article');card.className='report-card';
     const date=/^\d{4}-\d{2}-\d{2}$/.test(o.d)?new Date(o.d+'T00:00:00').toLocaleDateString('ru-RU'):'';
     card.innerHTML='<div class="report-order-title">'+e(o.c||'Без названия')+'</div><div class="report-muted">'+e(date)+(o.no?' · № '+e(o.no):'')+'</div><div class="report-labels"><span>Работа</span><span style="text-align:right">Цена, ₽</span><span style="text-align:right">Процент</span></div>';
@@ -799,6 +803,10 @@ function renderSharedReport(data){
       percent.addEventListener('input',()=>{it.r=percent.value.trim()===''?0:Number(percent.value);updateReportTotals(safeData)});
       row.append(work,price,percent);card.appendChild(row);
     });
+    const orderTotal=document.createElement('div');orderTotal.className='report-total report-final';
+    const orderTotalLabel=document.createElement('strong');orderTotalLabel.textContent='Итого по заказ-наряду';
+    const orderTotalValue=document.createElement('strong');orderTotalValue.id='reportOrderTotal_'+orderIndex;orderTotalValue.textContent='0 ₽';
+    orderTotal.append(orderTotalLabel,orderTotalValue);card.appendChild(orderTotal);
     list.appendChild(card);
   });
   updateReportTotals(safeData);
