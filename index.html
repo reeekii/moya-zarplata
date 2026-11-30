@@ -460,7 +460,7 @@ function calc(){
 }
 function openForm(id){
   cur=id;delArmed=false;$('del').textContent='Удалить заказ-наряд';$('er').textContent='';
-  const o=id?S.orders.find(x=>x.id===id):{no:'',d:today(),c:'',i:[]};
+  const o=id?S.orders.find(x=>x.id===id):{no:'',d:M===ym(new Date())?today():M+'-01',month:M,c:'',i:[]};
   $('st').textContent=id?'Редактировать заказ-наряд':'Новый заказ-наряд';
   $('no').value=o.no;$('d').value=o.d;$('c').value=o.c;
   $('rows').innerHTML='';(o.i.length?o.i:[{n:'',p:null,r:25}]).forEach(addRow);
