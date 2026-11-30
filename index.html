@@ -530,7 +530,7 @@ const closeForm=()=>{$('sh').hidden=true;closePrefixMenu()};
 $('prefixToggle').onclick=()=>{$('prefixMenu').hidden?drawPrefixMenu():closePrefixMenu()};
 $('prefixOptions').onclick=ev=>{const b=ev.target.closest('[data-prefix]');if(!b)return;setPrefix(b.dataset.prefix);closePrefixMenu()};
 $('prefixAdd').onclick=()=>{$('prefixNew').hidden=false;$('prefixInput').focus()};
-$('prefixSave').onclick=()=>{const value=$('prefixInput').value.trim().replace(/\\s+/g,' ');if(!value)return;prefixState.items=[value,...prefixState.items.filter(x=>x.toLowerCase()!==value.toLowerCase())].slice(0,3);setPrefix(value);savePrefixes();$('prefixNew').hidden=true;$('prefixInput').value='';closePrefixMenu()};
+$('prefixSave').onclick=()=>{const value=$('prefixInput').value.trim().replace(/\s+/g,' ');if(!value)return;prefixState.items=[value,...prefixState.items.filter(x=>x.toLowerCase()!==value.toLowerCase())].slice(0,3);setPrefix(value);savePrefixes();$('prefixNew').hidden=true;$('prefixInput').value='';closePrefixMenu()};
 $('prefixInput').onkeydown=ev=>{if(ev.key==='Enter')$('prefixSave').click()};
 
 $('pv').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m-2,1));render()};
@@ -805,7 +805,7 @@ async function sendReportExcel(data,status){
     const monthLabel=monthDate.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
     const rows=[['Заказ-наряд','Дата','Автомобиль','Работа','Цена, ₽','Процент, %','Начисление, ₽']];
     data.orders.forEach(o=>{
-      const date=/^\\d{4}-\\d{2}-\\d{2}$/.test(o.d)?new Date(o.d+'T00:00:00').toLocaleDateString('ru-RU'):'';
+      const date=/^\d{4}-\d{2}-\d{2}$/.test(o.d)?new Date(o.d+'T00:00:00').toLocaleDateString('ru-RU'):'';
       let orderPrice=0,orderEarned=0;
       o.i.forEach(it=>{
         const price=it.p==null?0:Number(it.p),percent=Number(it.r)||0,earned=price*percent/100;
