@@ -54,7 +54,7 @@ label{display:block;margin:.7rem 0 0;color:var(--mu);font-size:.88rem}
 .row .n{grid-column:1/-1}.row .x{border:0;background:none;font-size:1.4rem;color:var(--mu);cursor:pointer}
 .row .t{grid-column:1/-1;font-size:.88rem;color:var(--mu)}
 .row input{margin:0}
-.ch{display:flex;flex-wrap:wrap;gap:.4rem;margin:.9rem 0}
+.ch{display:flex;flex-wrap:wrap;gap:.4rem;margin:.9rem 0}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.4rem 0 1rem}.tab{min-height:2.7rem;border:1px solid var(--ln);border-radius:9px;background:var(--sf);color:var(--mu);font:inherit}.tab.active{background:var(--ac);border-color:var(--ac);color:var(--af);font-weight:600}
 .ch button{border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:.4rem .75rem;cursor:pointer;font-size:.9rem}
 .tot{font-weight:600;margin:1rem 0 .3rem}.er{color:var(--dg);min-height:1.2rem;margin:0 0 .5rem}
 .bar{display:grid;gap:.5rem}
@@ -84,11 +84,19 @@ summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center}
 <body>
 <main>
 <header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><b id="mn"></b><button class="nv" id="nx" aria-label="Следующий месяц">›</button><span class="jump-wrap"><button class="nv" type="button" aria-label="Выбрать месяц и дату">▦</button><input id="jumpDate" type="date" aria-label="Выбрать месяц и дату"></span></div><button class="nv" id="mo" type="button" aria-label="Меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
+<nav class="tabs"><button class="tab active" id="tabSalary" type="button">Зарплата</button><button class="tab" id="tabReceived" type="button">Итог полученный</button></nav>
+<section id="salaryView">
 <div class="big" id="sum"></div>
+</section>
+<section id="receivedView" hidden>
+<h2>Итог полученный</h2><div class="big" id="receivedSum">0 ₽</div><div class="lb">Фактически получено за выбранный месяц</div>
+<dl><div><dt>Записей</dt><dd id="receivedCount">0</dd></div></dl><div id="receivedList"></div>
+<div class="pf"><input id="receivedAmount" inputmode="decimal" placeholder="Получено, ₽" aria-label="Фактически полученная сумма"><input id="receivedDate" type="date" aria-label="Дата получения"><input class="w" id="receivedNote" placeholder="Комментарий" aria-label="Комментарий"><button class="pri w" id="receivedAdd" type="button">Добавить полученную сумму</button></div>
+</section>
 <div class="lb">на руки за месяц</div>
 <dl>
 <div><dt>Начислено</dt><dd id="gr"></dd></div>
-<div><dt>Удержание <input id="tax" inputmode="decimal" aria-label="Удержание в процентах"> %</dt><dd id="tv"></dd></div>
+<div><dt>НДС <input id="tax" inputmode="decimal" aria-label="НДС в процентах"> %</dt><dd id="tv"></dd></div>
 <div><dt>Выдано</dt><dd id="pdv"></dd></div>
 <div><dt>Осталось получить</dt><dd class="bl" id="rm"></dd></div>
 <div><dt>Заказ-нарядов</dt><dd id="cn"></dd></div>
@@ -142,10 +150,11 @@ const ym=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
 const today=()=>{const t=new Date();return ym(t)+'-'+String(t.getDate()).padStart(2,'0')};
 const PRE=[['Капот',10000],['Бампер',10000],['Крыло',10000],['Дверь',15000],['Крыша',15000],['Багажник',15000],['Фары',3000],['Стойки',2000],['Зеркала',4000],['Полировка',10000]];
 const dl={save:o=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.data]));a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return Promise.resolve()}};
-const K='zp-v1';let S=null,M=ym(new Date()),cur=null,delArmed=false;
+const K='zp-v1';let S=null,M=ym(new Date()),cur=null,delArmed=false;let activeTab='salary';
 try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
 if(!S||!Array.isArray(S.orders)){S={tax:0,orders:[],pays:[]}}
 if(!Array.isArray(S.pays))S.pays=[];
+if(!Array.isArray(S.received))S.received=[];
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}};
 const dt=d=>new Date(d+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
 
@@ -165,6 +174,11 @@ function render(){
     return `<article class="o" data-id="${o.id}"><button class="oh"><span class="car">${e(o.c||'Без названия')}</span><span class="sm">${f(s)}</span><span class="mt"><span>${dt(o.d)}</span>${o.no?`<span>№ ${e(o.no)}</span>`:''}</span></button><ul>${li}</ul></article>`}).join('');
   const tax=gross*S.tax/100;
   const ps=S.pays.filter(p=>p.d.startsWith(M)).sort((a,b)=>b.d.localeCompare(a.d));
+  const rs=S.received.filter(p=>p.d.startsWith(M)).sort((a,b)=>b.d.localeCompare(a.d));
+  const receivedTotal=rs.reduce((s,p)=>s+p.a,0);
+  $('receivedSum').textContent=f(receivedTotal);$('receivedCount').textContent=rs.length;
+  $('receivedList').innerHTML=rs.map(p=>'<div class="pyl"><span>'+dt(p.d)+'</span><span>'+e(p.n||'Получено')+'</span><b>'+f(p.a)+'</b><button class="x" data-id="'+e(p.id)+'" aria-label="Удалить запись">×</button></div>').join('')||'<p class="em">Пока нет записей о полученных суммах.</p>';
+  if($('receivedDate').dataset.m!==M){$('receivedDate').value=M===ym(new Date())?today():M+'-01';$('receivedDate').dataset.m=M}
   const paid=ps.reduce((s,p)=>s+p.a,0);
   $('pdv').textContent=f(paid);$('rm').textContent=f(gross-tax-paid);
   $('pays').innerHTML=ps.map(p=>`<div class="pyl"><span>${dt(p.d)}</span><span>${e(p.n||'Выплата')}</span><b>${f(p.a)}</b><button class="x" data-id="${p.id}" aria-label="Удалить выплату">×</button></div>`).join('')||'<p class="em">Выплат пока нет.</p>';
@@ -230,6 +244,15 @@ $('del').onclick=()=>{
   if(!delArmed){delArmed=true;$('del').textContent='Нажмите ещё раз, чтобы удалить';return}
   S.orders=S.orders.filter(x=>x.id!==cur);save();closeForm();render();
 };
+$('receivedAdd').onclick=()=>{
+  const a=num($('receivedAmount').value),d=$('receivedDate').value;
+  if(a==null||a<=0||!d){$('receivedAmount').focus();return}
+  S.received.push({id:uid(),d,a,n:$('receivedNote').value.trim()});
+  save();$('receivedAmount').value='';$('receivedNote').value='';M=d.slice(0,7);render();
+};
+$('receivedList').onclick=ev=>{const b=ev.target.closest('.x');if(!b)return;if(!b.dataset.a){b.dataset.a=1;b.textContent='Удалить?';return}S.received=S.received.filter(p=>p.id!==b.dataset.id);save();render()};
+$('tabSalary').onclick=()=>setTab('salary');$('tabReceived').onclick=()=>setTab('received');
+function setTab(tab){activeTab=tab;$('salaryView').hidden=tab!=='salary';$('receivedView').hidden=tab!=='received';$('tabSalary').classList.toggle('active',tab==='salary');$('tabReceived').classList.toggle('active',tab==='received');document.querySelector('.fab').hidden=tab!=='salary'}
 $('pad').onclick=()=>{
   const a=num($('pa').value),d=$('pd').value;
   if(a==null||a<=0||!d){$('pa').focus();return}
@@ -277,12 +300,12 @@ $('mo').onclick=()=>{if(mu.hidden){resetMenu();mu.hidden=false;$('mo').setAttrib
 document.addEventListener('click',ev=>{if(!mu.hidden&&!ev.target.closest('#mu')&&!ev.target.closest('#mo'))closeMenu()});
 $('cm').onclick=()=>{
   if(arm!=='m'){resetMenu();arm='m';$('cm').textContent='Очистить '+$('mn').textContent.toLowerCase()+'? Нажмите ещё раз';return}
-  S.orders=S.orders.filter(o=>!o.d.startsWith(M));S.pays=S.pays.filter(p=>!p.d.startsWith(M));
+  S.orders=S.orders.filter(o=>!o.d.startsWith(M));S.pays=S.pays.filter(p=>!p.d.startsWith(M));S.received=S.received.filter(p=>!p.d.startsWith(M));
   save();closeMenu();render();
 };
 $('ca').onclick=()=>{
   if(arm!=='a'){resetMenu();arm='a';$('ca').textContent='Удалить все данные? Нажмите ещё раз';return}
-  S.orders=[];S.pays=[];S.tax=0;
+  S.orders=[];S.pays=[];S.received=[];S.tax=0;
   save();closeMenu();render();
 };
 
@@ -371,7 +394,7 @@ $('xf').onchange=async()=>{
 
 $('bk').onclick=()=>{dl.save({filename:'zarplata_'+today()+'.json',data:JSON.stringify(S)});$('xm').textContent='Копия сохранена.'};
 $('rs').onclick=()=>$('rf').click();
-$('rf').onchange=async()=>{const f=$('rf').files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.orders))throw 0;j.pays=Array.isArray(j.pays)?j.pays:[];j.tax=+j.tax||0;S=j;save();render();$('xm').textContent='Данные загружены.'}catch(x){$('xm').textContent='Файл не подошёл.'}$('rf').value=''};
+$('rf').onchange=async()=>{const f=$('rf').files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.orders))throw 0;j.pays=Array.isArray(j.pays)?j.pays:[];j.received=Array.isArray(j.received)?j.received:[];j.tax=+j.tax||0;S=j;save();render();$('xm').textContent='Данные загружены.'}catch(x){$('xm').textContent='Файл не подошёл.'}$('rf').value=''};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const clean=j=>({no:String(j&&j.no||'').trim().slice(0,20),d:/^\d{4}-\d{2}-\d{2}$/.test(j&&j.d)?j.d:'',c:String(j&&j.c||'').trim().slice(0,40)});
 const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85)};im.onerror=no;im.src=u});
