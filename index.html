@@ -69,7 +69,7 @@ dd.bl{font-weight:600}
 #ph{width:auto;padding:0 1.2rem}
 .toast{position:fixed;left:1rem;right:1rem;max-width:32rem;margin:0 auto;bottom:calc(5rem + env(safe-area-inset-bottom,0px));z-index:30;padding:.7rem .9rem;border-radius:10px;background:var(--ink);color:var(--bg);text-align:center}
 #im,#xl,#bk,#rs{width:100%;margin-top:.5rem}
-.mw{display:flex;align-items:center;gap:.6rem}
+.mw{display:flex;align-items:center;gap:.6rem}.jump-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;flex:0 0 2.75rem}.jump-wrap .nv{width:100%;height:100%;font-size:1.15rem}.jump-wrap input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .menu{position:absolute;right:0;top:calc(100% - .2rem);z-index:6;min-width:16rem;background:var(--sf);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
 .menu button{display:block;width:100%;min-height:3rem;padding:.5rem .9rem;border:0;border-top:1px solid var(--ln);background:none;text-align:left;cursor:pointer}
 .menu button:first-child{border-top:0}
@@ -83,7 +83,7 @@ summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center}
 </head>
 <body>
 <main>
-<header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><b id="mn"></b><button class="nv" id="nx" aria-label="Следующий месяц">›</button></div><button class="nv" id="mo" type="button" aria-label="Меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
+<header><div class="mw"><button class="nv" id="pv" aria-label="Предыдущий месяц">‹</button><b id="mn"></b><button class="nv" id="nx" aria-label="Следующий месяц">›</button><span class="jump-wrap"><button class="nv" type="button" aria-label="Выбрать месяц и дату">▦</button><input id="jumpDate" type="date" aria-label="Выбрать месяц и дату"></span></div><button class="nv" id="mo" type="button" aria-label="Меню" aria-expanded="false">⋮</button><div class="menu" id="mu" hidden><button type="button" id="cm">Очистить месяц</button><button type="button" id="ca">Очистить всё</button></div></header>
 <div class="big" id="sum"></div>
 <div class="lb">на руки за месяц</div>
 <dl>
@@ -203,7 +203,7 @@ function openForm(id){
 }
 const closeForm=()=>{$('sh').hidden=true;$('hn').textContent=''};
 
-$('pv').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m-2,1));render()};
+$('pv').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m-2,1));render()};\n$('jumpDate').value=today();\n$('jumpDate').onchange=()=>{if(!$('jumpDate').value)return;M=$('jumpDate').value.slice(0,7);render()};
 $('nx').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m,1));render()};
 $('add').onclick=()=>openForm(null);
 $('ls').onclick=ev=>{const a=ev.target.closest('.o');if(a)openForm(a.dataset.id)};
