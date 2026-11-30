@@ -588,7 +588,7 @@ $('xl').onclick=async()=>{
   try{
     const gr=k=>S.orders.filter(o=>orderMonth(o)===k).reduce((s,o)=>s+o.i.reduce((q,i)=>q+(i.p==null?0:i.p*i.r/100),0),0);
     const ms=[...new Set(S.orders.map(o=>orderMonth(o)))].sort();
-    const T=[['Месяц','Начислено','НДС']];
+    const T=[['Месяц','Сумма','НДС']];
     ms.forEach(k=>{const a=gr(k),t=a*S.tax/100;T.push([k,a,t])});
     const W=[['Месяц','Заказ-наряд','Дата','Авто','Работа','Цена','%','Заработок']];
     [...S.orders].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>o.i.forEach(i=>W.push([orderMonth(o),o.no,o.d,o.c,i.n,i.p,i.r,i.p==null?null:i.p*i.r/100])));
