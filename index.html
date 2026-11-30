@@ -915,7 +915,7 @@ if(!initReportSharing()){
   document.body.appendChild(mascot);
   let timer=null;
   function schedule(){
-   const delay=300000+Math.random()*300000;
+   const delay=120000+Math.random()*180000;
    timer=setTimeout(()=>{
     if(document.hidden){schedule();return}
     mascot.classList.remove('fly-left','fly-right');
