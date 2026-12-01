@@ -749,16 +749,6 @@ $('xf').onchange=async()=>{
       earned:['заработок','суммазаработка','начислено','квыплате','суммазаработы','оплатамастеру']
     };
     const norm=v=>String(v==null?'':v).toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
-    const parseNum=v=>{
-      if(typeof v==='number')return Number.isFinite(v)?v:null;
-      let z=String(v==null?'':v).trim();
-      if(!z)return null;
-      const negative=/^\(.*\)$/.test(z);
-      z=z.replace(/[\s\u00a0\u202f]/g,'').replace(/₽|руб\.?|р\.?/gi,'').replace(/[()]/g,'');
-      if(z.includes(',')&&z.includes('.'))z=z.lastIndexOf(',')>z.lastIndexOf('.')?z.replace(/\./g,'').replace(',','.'):z.replace(/,/g,'');
-      else z=z.replace(',','.');
-      z=z.replace(/[^0-9.-]/g,'');const n=Number(z)*(negative?-1:1);return Number.isFinite(n)?n:null;
-    };
     const parseNum=NachisloImport.parseNumber;
     const parsePrice=NachisloImport.parsePrice;
     const parseRate=NachisloImport.parseRate;
