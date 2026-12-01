@@ -1,0 +1,17 @@
+{
+  "name": "nachislo-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "НАЧИСЛО iOS wrapper for AltStore sideloading",
+  "scripts": {
+    "build:ios": "npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "7.4.3",
+    "@capacitor/ios": "7.4.3",
+    "xlsx": "0.18.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.4.3"
+  }
+}
