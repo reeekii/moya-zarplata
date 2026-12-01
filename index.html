@@ -636,21 +636,21 @@ $('jumpDate').onchange=()=>{if(!$('jumpDate').value)return;M=$('jumpDate').value
 $('nx').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m,1));render()};
 $('add').onclick=()=>openForm(null);
 function parseOrderPhotoText(raw){
-  const text=String(raw||'').replace(/\\r/g,'\\n');
-  const head=text.match(/заказ[\\s-]*наряд[\\s\\S]{0,90}?№?\\s*([А-ЯЁA-Z]{2,7}\\s*[-–—]?\\s*\\d{3,})\\s+от\\s+(\\d{1,2})[.\\-/](\\d{1,2})[.\\-/](20\\d{2})/i);
-  const number=head?head[1].replace(/\\s+/g,'').replace(/[–—]/g,'-'):'';
+  const text=String(raw||'').replace(/\r/g,'\n');
+  const head=text.match(/заказ[\s-]*наряд[\s\S]{0,90}?№?\s*([А-ЯЁA-Z]{2,7}\s*[-–—]?\s*\d{3,})\s+от\s+(\d{1,2})[.\-/](\d{1,2})[.\-/](20\d{2})/i);
+  const number=head?head[1].replace(/\s+/g,'').replace(/[–—]/g,'-'):'';
   const date=head?head[4]+'-'+String(head[3]).padStart(2,'0')+'-'+String(head[2]).padStart(2,'0'):'';
-  const clean=v=>String(v||'').replace(/[\\r\\n]+/g,' ').replace(/\\s+/g,' ').replace(/^[\\s:;,.—-]+|[\\s:;,.—-]+$/g,'').trim();
+  const clean=v=>String(v||'').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').replace(/^[\s:;,.—-]+|[\s:;,.—-]+$/g,'').trim();
   const extract=(label,next)=>{
-    const re=new RegExp(label+'\\\\s*[:：]?\\\\s*([\\\\s\\\\S]{1,70}?)(?=\\\\s*(?:'+next+')|$)','i');
+    const re=new RegExp(label+'\\s*[:：]?\\s*([\\s\\S]{1,70}?)(?=\\s*(?:'+next+')|$)','i');
     const m=text.match(re);return m?clean(m[1]):'';
   };
-  let make=extract('Марка','Модель|Пробег|VIN|Цвет|Гос\\\\.?\\\\s*номер|Год\\\\s*выпуска');
-  let model=extract('Модель','Пробег|VIN|Цвет|Гос\\\\.?\\\\s*номер|Год\\\\s*выпуска');
-  const lines=text.split(/\\n/).map(x=>x.trim()).filter(Boolean);
-  if(!make){const i=lines.findIndex(x=>/Марка\\s*[:：]?/i.test(x));if(i>=0){make=clean(lines[i].replace(/.*?Марка\\s*[:：]?/i,''))||clean(lines[i+1]&&!/Модель|Пробег|VIN|Цвет|Гос|Год/i.test(lines[i+1])?lines[i+1]:'')}}
-  if(!model){const i=lines.findIndex(x=>/Модель\\s*[:：]?/i.test(x));if(i>=0){model=clean(lines[i].replace(/.*?Модель\\s*[:：]?/i,''))||clean(lines[i+1]&&!/Пробег|VIN|Цвет|Гос|Год/i.test(lines[i+1])?lines[i+1]:'')}}
-  const car=[make,model].filter(Boolean).join(' ').replace(/\\s+/g,' ').trim();
+  let make=extract('Марка','Модель|Пробег|VIN|Цвет|Гос\\.?\\s*номер|Год\\s*выпуска');
+  let model=extract('Модель','Пробег|VIN|Цвет|Гос\\.?\\s*номер|Год\\s*выпуска');
+  const lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  if(!make){const i=lines.findIndex(x=>/Марка\s*[:：]?/i.test(x));if(i>=0){make=clean(lines[i].replace(/.*?Марка\s*[:：]?/i,''))||clean(lines[i+1]&&!/Модель|Пробег|VIN|Цвет|Гос|Год/i.test(lines[i+1])?lines[i+1]:'')}}
+  if(!model){const i=lines.findIndex(x=>/Модель\s*[:：]?/i.test(x));if(i>=0){model=clean(lines[i].replace(/.*?Модель\s*[:：]?/i,''))||clean(lines[i+1]&&!/Пробег|VIN|Цвет|Гос|Год/i.test(lines[i+1])?lines[i+1]:'')}}
+  const car=[make,model].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
   return {number,date,car};
 }
 $('scanBtn').onclick=()=>$('scanFile').click();
