@@ -130,6 +130,10 @@ details p{line-height:1.55}
 .brand-footer{margin:2.2rem 0 1rem;padding:1rem 0 1.2rem;border-top:1px solid var(--ln);color:var(--mu);font-size:.85rem}
 .brand-footer strong{color:var(--ink);font-weight:600}
 .brand-footer a{color:#80d9c6;text-decoration:none}
+.excel-help{margin:.85rem 0 1rem;border:1px solid #2e4946;border-radius:14px;padding:.05rem .85rem .85rem;background:linear-gradient(145deg,#14221f,#10181b)}
+.excel-help summary{color:#b9f1e4;font-weight:650}
+.excel-example-wrap p{color:#aab8bf;font-size:.86rem;line-height:1.55;margin:.65rem 0}
+.excel-example-image{display:block;width:100%;height:auto;border:1px solid #c9cdd0;border-radius:8px;background:#fff}
 .legal{margin-top:.8rem}
 .legal details{background:#10171d}
 .legal p,.legal li{font-size:.85rem;color:#aab6c0;line-height:1.6}
@@ -389,37 +393,20 @@ details p{line-height:1.55}
 <button class="ghost" id="rs" type="button">Загрузить копию данных</button>
 <input id="rf" type="file" accept=".json,application/json" hidden>
 <p class="lb" id="xm" role="status"></p>
-<details class="install-help"><summary>Как добавить на главный экран</summary>
-<div class="install-guide">
-  <div class="install-step">
-    <strong>iPhone · Safari</strong>
-    <ol>
-      <li>Откройте сайт именно в Safari.</li>
-      <li>Нажмите кнопку «Поделиться» — значок квадрата со стрелкой вверх.</li>
-      <li>Прокрутите меню и выберите «На экран Домой».</li>
-      <li>Нажмите «Добавить» в правом верхнем углу.</li>
-    </ol>
-    <p class="install-note">Если пункта «На экран Домой» нет, прокрутите список действий вниз, нажмите «Изменить действия» и добавьте этот пункт.</p>
-  </div>
-  <div class="install-step">
-    <strong>Android · Chrome</strong>
-    <ol>
-      <li>Откройте сайт в Chrome.</li>
-      <li>Нажмите меню с тремя точками в правом верхнем углу.</li>
-      <li>Выберите «Добавить на главный экран» или «Установить приложение».</li>
-      <li>Подтвердите нажатием «Добавить» или «Установить».</li>
-    </ol>
-  </div>
-  <p class="install-note">Это ярлык веб-приложения на главном экране, а не загрузка из App Store или Google Play. Данные хранятся отдельно в браузере каждого устройства. Для переноса используйте резервную копию.</p>
-</div>
-</details>
 </section>
 
 <footer class="brand-footer">
   <div><strong>НАЧИСЛО</strong> · личный инструмент учёта</div>
   <p>Разработчик: <strong>reeekii</strong></p>
   <p>Вопросы, предложения и сообщения об ошибках: <a href="mailto:roma6hov@gmail.com">roma6hov@gmail.com</a></p>
-  <div class="legal">
+  <details class="excel-help"><summary>Пример Excel</summary>
+      <div class="excel-example-wrap">
+        <p>Так может выглядеть таблица для импорта. В своём Excel указывайте нужные заказ-наряды, даты, автомобили (если есть), работы, суммы и проценты.</p>
+        <img class="excel-example-image" src="./excel-example.svg" alt="Пример таблицы Excel с заказ-нарядами, датами, автомобилями, услугами и ценами" loading="lazy">
+        <p class="install-note">Это ознакомительный пример в виде изображения. Его нельзя редактировать внутри приложения.</p>
+      </div>
+    </details>
+    <div class="legal">
     <details><summary>Правила использования</summary>
       <p>Приложение предназначено для личного учёта выполненных работ, начислений, выплат, налоговых удержаний и фактически полученных сумм.</p>
       <ul>
