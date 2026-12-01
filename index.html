@@ -718,7 +718,6 @@ const closeMenu=()=>{mu.hidden=true;$('mo').setAttribute('aria-expanded','false'
 $('mo').onclick=()=>{if(mu.hidden){resetMenu();mu.hidden=false;$('mo').setAttribute('aria-expanded','true')}else closeMenu()};
 document.addEventListener('click',ev=>{if(!mu.hidden&&!ev.target.closest('#mu')&&!ev.target.closest('#mo'))closeMenu()});
 $('cm').onclick=()=>{
-  if(arm!=='m'){resetMenu();arm='m';$('cm').textContent='Очистить '+$('mn').textContent.toLowerCase()+'? Нажмите ещё раз';return}
   S.orders=S.orders.filter(o=>orderMonth(o)!==M);S.pays=S.pays.filter(p=>!p.d.startsWith(M));S.received=S.received.filter(p=>!p.d.startsWith(M));delete S.receivedTotals[M];
   save();closeMenu();render();
 };
