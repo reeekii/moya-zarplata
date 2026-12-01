@@ -663,7 +663,7 @@ function parseOrderPhotoText(raw){
 }
 async function prepareOrderPhoto(file){
   const bitmap=await createImageBitmap(file);
-  const scale=Math.min(2.2,Math.max(1,1800/Math.max(bitmap.width,bitmap.height)));
+  const scale=2.2;
   const w=Math.round(bitmap.width*scale),h=Math.round(bitmap.height*scale);
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
