@@ -543,7 +543,7 @@ function renderStats(){
     const paid=S.pays.filter(p=>p.d.startsWith(key)).reduce((sum,p)=>sum+(Number(p.a)||0),0);
     const finalAmount=paid;
     const date=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-1,1);
-    return {key,net,received,finalAmount,label:date.toLocaleDateString('ru-RU',{month:'short'}).replace('.','')};
+    return {key,net,received:paid,finalAmount:paid,label:date.toLocaleDateString('ru-RU',{month:'short'}).replace('.','')};
   });
   const avg=data.reduce((s,x)=>s+x.finalAmount,0)/data.length;
   const best=data.reduce((a,b)=>b.finalAmount>a.finalAmount?b:a,data[0]);
@@ -709,12 +709,12 @@ $('mo').onclick=()=>{if(mu.hidden){mu.hidden=false;$('mo').setAttribute('aria-ex
 document.addEventListener('click',ev=>{if(!mu.hidden&&!ev.target.closest('#mu')&&!ev.target.closest('#mo'))closeMenu()});
 $('cm').onclick=()=>{
   if(!window.confirm('Вы действительно хотите очистить данные за выбранный месяц? Это действие нельзя отменить.'))return;
-  S.orders=S.orders.filter(o=>orderMonth(o)!==M);S.pays=S.pays.filter(p=>!p.d.startsWith(M));S.received=S.received.filter(p=>!p.d.startsWith(M));delete S.receivedTotals[M];
+  S.orders=S.orders.filter(o=>orderMonth(o)!==M);S.pays=S.pays.filter(p=>!p.d.startsWith(M));S.received=S.received.filter(p=>!p.d.startsWith(M));
   save();closeMenu();render();
 };
 $('ca').onclick=()=>{
   if(!window.confirm('Вы действительно хотите удалить ВСЕ данные приложения? Заказ-наряды, выплаты, полученные суммы и настройки НДС будут удалены. Это действие нельзя отменить.'))return;
-  S.orders=[];S.pays=[];S.received=[];S.receivedTotals={};S.tax=0;
+  S.orders=[];S.pays=[];S.received=[];S.tax=0;
   save();closeMenu();render();
 };
 
@@ -832,16 +832,7 @@ function validateBackup(j){
   if(!Number.isFinite(a)||a<0)throw new Error('Некорректная сумма: '+type);
   return {...p,id:String(p.id||uid()),d:p.d,a,n:String(p.n||'')};
  });
- const receivedTotals={};
- if(j.receivedTotals!=null){
-  if(typeof j.receivedTotals!=='object'||Array.isArray(j.receivedTotals))throw new Error('Некорректные месячные итоги');
-  Object.entries(j.receivedTotals).forEach(([key,value])=>{
-   const amount=Number(value);
-   if(!/^\d{4}-\d{2}$/.test(key)||!Number.isFinite(amount)||amount<0)throw new Error('Некорректная месячная полученная сумма');
-   receivedTotals[key]=amount;
-  });
- }
- return {...j,tax,orders,pays:rows(j.pays,'выплата'),received:rows(j.received,'полученная сумма'),receivedTotals};
+ return {...j,tax,orders,pays:rows(j.pays,'выплата'),received:rows(j.received,'полученная сумма')};
 }
 $('rf').onchange=async()=>{
  const file=$('rf').files[0];if(!file)return;
