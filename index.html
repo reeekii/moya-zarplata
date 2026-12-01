@@ -39,7 +39,7 @@ li{display:grid;grid-template-columns:1fr auto;gap:0 .6rem;padding:.4rem 0;borde
 li small{grid-column:1;color:var(--mu)}li b{font-weight:500;grid-row:1;grid-column:2}
 li.pn span,li.pn small,li.pn b{color:var(--wn)}
 .em{color:var(--mu);padding:1.2rem 0}
-.fab{position:fixed;left:1rem;right:1rem;max-width:32rem;margin:0 auto;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:6}.fab-actions{display:grid;grid-template-columns:minmax(0,1fr) 3.6rem;gap:.55rem;align-items:stretch}.fab #add{min-height:3.6rem;font-size:1rem;letter-spacing:.01em}.fab .scan-button{display:grid;place-items:center;width:3.6rem;height:3.6rem;min-height:3.6rem;padding:0;border-radius:12px;border-color:#315b54;background:#14231f;color:#a6e6d8}.fab .scan-button svg{width:1.45rem;height:1.45rem}.scan-status{margin:.25rem 0 0;text-align:center;color:var(--mu);font-size:.78rem;min-height:0}.scan-status:empty{display:none}
+.fab{position:fixed;left:1rem;right:1rem;max-width:32rem;margin:0 auto;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:6}.fab #add{min-height:3.6rem;font-size:1rem;letter-spacing:.01em}
 .pri,.ghost,.dg{min-height:3rem;border-radius:10px;padding:0 1rem;cursor:pointer;border:1px solid var(--ln);background:var(--sf)}
 .pri{background:var(--ac);color:var(--af);border-color:var(--ac);font-weight:600;width:100%}
 .dg{color:var(--dg)}
@@ -325,7 +325,7 @@ details p{line-height:1.55}
   .stat-card strong { font-size:1.35rem; }
   .chart-card { padding:1rem; }
   .income-chart svg { max-height:250px; }
-  .fab { left:auto; right:max(2rem,calc((100vw - 1280px)/2)); bottom:2rem; width:28rem; max-width:28rem; }.fab #add{min-height:4rem;font-size:1.05rem}.fab .scan-button{width:4rem;height:4rem;min-height:4rem}.fab .scan-button svg{width:1.6rem;height:1.6rem}
+  .fab { left:auto; right:max(2rem,calc((100vw - 1280px)/2)); bottom:2rem; width:28rem; max-width:28rem; }.fab #add{min-height:4rem;font-size:1.05rem}
   .fab .pri { min-height:3.35rem; }
   .sheet { display:flex; justify-content:center; padding:2rem; background:#05090dcc; backdrop-filter:blur(8px); }
   .sheet[hidden] { display:none !important; }
@@ -449,8 +449,7 @@ details p{line-height:1.55}
 </footer>
 
 </main>
-<div class="fab"><div class="fab-actions"><button class="pri" id="add">Добавить заказ-наряд</button><button class="ghost scan-button" id="scanBtn" type="button" aria-label="Считать номер, дату и автомобиль с фото" title="Считать с фото"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div><p class="scan-status" id="scanStatus" aria-live="polite"></p></div>
-<input id="scanFile" type="file" accept="image/*" hidden>
+<div class="fab"><button class="pri" id="add">Добавить заказ-наряд</button></div>
 
 <div class="sheet" id="sh" hidden><div class="in">
 <h2 id="st">Заказ-наряд</h2>
@@ -635,82 +634,6 @@ $('jumpDate').value=M;
 $('jumpDate').onchange=()=>{if(!$('jumpDate').value)return;M=$('jumpDate').value;render()};
 $('nx').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m,1));render()};
 $('add').onclick=()=>openForm(null);
-function parseOrderPhotoText(raw){
-  const text=String(raw||'').replace(/\r/g,'\n').replace(/[|]/g,'I');
-  const clean=v=>String(v||'').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').replace(/^[\s:;,.—-]+|[\s:;,.—-]+$/g,'').trim();
-  const head=text.match(/заказ[\s-]*наряд[\s\S]{0,100}?№?\s*([А-ЯЁA-Z]{2,8}\s*[-–—]?\s*\d{3,})\s+от\s+(\d{1,2})[.\/\-](\d{1,2})[.\/\-](20\d{2})/i);
-  let number=head?head[1].replace(/\s+/g,'').replace(/[–—]/g,'-'):'';
-  if(!number){const m=text.match(/(?:№|номер)\s*([А-ЯЁA-Z]{2,8}\s*[-–—]?\s*\d{3,})/i);if(m)number=m[1].replace(/\s+/g,'').replace(/[–—]/g,'-');}
-  let date=head?head[4]+'-'+String(head[3]).padStart(2,'0')+'-'+String(head[2]).padStart(2,'0'):'';
-  if(!date){const m=text.match(/(?:от|дата\s+при[её]ма\s+автомобиля\s*[:：]?)\s*(\d{1,2})[.\/\-](\d{1,2})[.\/\-](20\d{2})/i);if(m)date=m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0');}
-  const lines=text.split(/\n/).map(clean).filter(Boolean);
-  const field=(label,stop)=>{
-    const i=lines.findIndex(x=>new RegExp('^'+label+'\\s*[:：]?','i').test(x));
-    if(i<0)return '';
-    const same=clean(lines[i].replace(new RegExp('^'+label+'\\s*[:：]?','i'),''));
-    if(same&&!new RegExp(stop,'i').test(same))return same;
-    for(let j=i+1;j<Math.min(lines.length,i+3);j++){
-      if(new RegExp(stop,'i').test(lines[j])||/^(?:пробег|vin|цвет|гос\\.?\\s*номер|год\\s*выпуска|заказчик|адрес|владелец)/i.test(lines[j]))break;
-      if(lines[j].length>1)return lines[j];
-    }
-    return '';
-  };
-  let make=field('Марка','Модель|Пробег|VIN|Цвет|Гос\\.?\\s*номер|Год\\s*выпуска');
-  let model=field('Модель','Пробег|VIN|Цвет|Гос\\.?\\s*номер|Год\\s*выпуска');
-  if(!make||!model){const joined=text.match(/Марка\s*[:：]?\s*([^\n]+)[\s\S]{0,80}?Модель\s*[:：]?\s*([^\n]+)/i);if(joined){make=make||clean(joined[1]);model=model||clean(joined[2]);}}
-  const car=[make,model].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-  return {number,date,car};
-}
-async function prepareOrderPhoto(file){
-  const bitmap=await createImageBitmap(file);
-  const scale=2.2;
-  const w=Math.round(bitmap.width*scale),h=Math.round(bitmap.height*scale);
-  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  ctx.drawImage(bitmap,0,0,w,h);bitmap.close();
-  const img=ctx.getImageData(0,0,w,h),d=img.data;
-  let sum=0,count=0;
-  for(let i=0;i<d.length;i+=16){sum+=.299*d[i]+.587*d[i+1]+.114*d[i+2];count++}
-  const avg=sum/Math.max(1,count),factor=avg<110?1.45:1.75,offset=128-avg*factor;
-  for(let i=0;i<d.length;i+=4){let gray=(.299*d[i]+.587*d[i+1]+.114*d[i+2])*factor+offset;gray=Math.max(0,Math.min(255,gray));d[i]=d[i+1]=d[i+2]=gray;}
-  ctx.putImageData(img,0,0);
-  return canvas;
-}
-$('scanBtn').onclick=()=>$('scanFile').click();
-$('scanFile').onchange=async()=>{
-  const file=$('scanFile').files&&$('scanFile').files[0];if(!file)return;
-  const btn=$('scanBtn'),status=$('scanStatus'),original=btn.innerHTML;
-  btn.disabled=true;status.textContent='Улучшаю качество фото…';
-  let worker=null;
-  try{
-    if(!window.Tesseract)throw new Error('Не загрузился модуль распознавания. Проверьте подключение к интернету и повторите.');
-    const enhanced=await prepareOrderPhoto(file);
-    worker=await Tesseract.createWorker('rus+eng',1,{logger:m=>{
-      if(m.status==='recognizing text')status.textContent='Распознаю текст… '+Math.round((m.progress||0)*100)+'%';
-      else if(m.status==='loading language traineddata')status.textContent='Загружаю русский и английский языки…';
-    }});
-    try{await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})}catch(x){}
-    const first=await worker.recognize(enhanced);
-    let parsed=parseOrderPhotoText(first.data.text),confidence=first.data.confidence||0;
-    const score=p=>(p.number?3:0)+(p.date?2:0)+(p.car?2:0);
-    if(score(parsed)<7||confidence<62){
-      status.textContent='Проверяю исходное фото…';
-      const second=await worker.recognize(file);
-      const alt=parseOrderPhotoText(second.data.text);
-      if(score(alt)>score(parsed)||(score(alt)===score(parsed)&&(second.data.confidence||0)>confidence)){parsed=alt;confidence=second.data.confidence||0;}
-    }
-    if(!parsed.number&&!parsed.date&&!parsed.car)throw new Error('Не удалось распознать данные. Попробуйте выбрать более чёткое фото, чтобы весь лист был виден целиком.');
-    openForm(null);
-    $('no').value=parsed.number;
-    $('d').value=parsed.date||$('d').value;
-    $('c').value=parsed.car;
-    setPrefix('');
-    const found=[parsed.number&&'номер',parsed.date&&'дату',parsed.car&&'автомобиль'].filter(Boolean).join(', ');
-    status.textContent='Распознано: '+found+'. Проверьте поля перед сохранением.';
-    $('er').textContent='Данные считаны с фото. Проверьте номер, дату и автомобиль перед сохранением.';
-  }catch(err){status.textContent=err&&err.message?err.message:'Не удалось распознать фото.'}
-  finally{if(worker)try{await worker.terminate()}catch(x){}btn.disabled=false;btn.innerHTML=original;$('scanFile').value=''}
-};
 $('ls').onclick=ev=>{const a=ev.target.closest('.o');if(a)openForm(a.dataset.id)};
 $('tax').onchange=()=>{const v=num($('tax').value);S.tax=v==null||v<0?0:Math.min(v,100);save();render()};
 $('ar').onclick=()=>{addRow({n:'',p:null,r:25});calc();const l=$('rows').lastChild;l.scrollIntoView({block:'center'});l.querySelector('.n').focus()};
