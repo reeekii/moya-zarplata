@@ -131,7 +131,11 @@ details p{line-height:1.55}
 .brand-footer strong{color:var(--ink);font-weight:600}
 .brand-footer a{color:#80d9c6;text-decoration:none}
 .excel-help{margin:.85rem 0 1rem;border:1px solid #2e4946;border-radius:14px;padding:.05rem .85rem .85rem;background:linear-gradient(145deg,#14221f,#10181b)}
-.excel-help summary{color:#b9f1e4;font-weight:650}
+.excel-help{margin:.5rem 0 .8rem;border:1px solid #2e4946;border-radius:12px;padding:0;background:#14231f;overflow:hidden}
+.excel-help summary{display:flex;align-items:center;justify-content:center;min-height:3rem;padding:.65rem 1rem;color:#b9f1e4;font-weight:650;text-align:center;list-style:none;cursor:pointer}
+.excel-help summary::-webkit-details-marker{display:none}
+.excel-help[open]{padding-bottom:.8rem}
+.excel-help[open] summary{border-bottom:1px solid #2e4946}
 .excel-example-wrap p{color:#aab8bf;font-size:.86rem;line-height:1.55;margin:.65rem 0}
 .excel-example-image{display:block;width:100%;height:auto;border:1px solid #c9cdd0;border-radius:8px;background:#fff}
 .legal{margin-top:.8rem}
@@ -384,6 +388,13 @@ details p{line-height:1.55}
 <h2>Заказ-наряды</h2>
 <div id="ls"></div>
 <h2>Данные</h2>
+<details class="excel-help"><summary>Пример Excel</summary>
+  <div class="excel-example-wrap">
+    <p>Так может выглядеть таблица для импорта. В своём Excel указывайте нужные заказ-наряды, даты, автомобили (если есть), работы, суммы и проценты.</p>
+    <img class="excel-example-image" src="./excel-example.svg" alt="Пример таблицы Excel с заказ-нарядами, датами, автомобилями, услугами и ценами" loading="lazy">
+    <p class="install-note">Это ознакомительный пример в виде изображения. Его нельзя редактировать внутри приложения.</p>
+  </div>
+</details>
 <button class="ghost" id="im" type="button">Загрузить Excel-файл</button>
 <input id="xf" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
 <button class="ghost" id="xl" type="button">Скачать таблицу Excel</button>
@@ -397,14 +408,13 @@ details p{line-height:1.55}
   <div><strong>НАЧИСЛО</strong> · личный инструмент учёта</div>
   <p>Разработчик: <strong>reeekii</strong></p>
   <p>Вопросы, предложения и сообщения об ошибках: <a href="mailto:roma6hov@gmail.com">roma6hov@gmail.com</a></p>
-  <details class="excel-help"><summary>Пример Excel</summary>
-      <div class="excel-example-wrap">
-        <p>Так может выглядеть таблица для импорта. В своём Excel указывайте нужные заказ-наряды, даты, автомобили (если есть), работы, суммы и проценты.</p>
-        <img class="excel-example-image" src="./excel-example.svg" alt="Пример таблицы Excel с заказ-нарядами, датами, автомобилями, услугами и ценами" loading="lazy">
-        <p class="install-note">Это ознакомительный пример в виде изображения. Его нельзя редактировать внутри приложения.</p>
+    <div class="legal">
+    <details class="install-help"><summary>Как добавить на главный экран</summary>
+      <div class="install-guide">
+        <div class="install-step"><strong>iPhone · Safari</strong><ol><li>Откройте приложение в Safari.</li><li>Нажмите кнопку «Поделиться».</li><li>Выберите «На экран Домой» и подтвердите добавление.</li></ol></div>
+        <div class="install-step"><strong>Android · Chrome</strong><ol><li>Откройте приложение в Chrome.</li><li>Нажмите меню с тремя точками.</li><li>Выберите «Добавить на главный экран» или «Установить приложение».</li></ol></div>
       </div>
     </details>
-    <div class="legal">
     <details><summary>Правила использования</summary>
       <p>Приложение предназначено для личного учёта выполненных работ, начислений, выплат, налоговых удержаний и фактически полученных сумм.</p>
       <ul>
