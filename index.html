@@ -27,7 +27,7 @@ button,input{font:inherit;color:inherit}
 dl{margin:1.1rem 0 0;border-top:1px solid var(--ln)}
 dl div{display:flex;justify-content:space-between;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--ln)}
 dt{color:var(--mu)}dd{margin:0;font-weight:500}
-#tax{width:3.4rem;padding:.2rem .3rem;border:1px solid var(--ln);border-radius:6px;background:var(--sf);text-align:right}.received-input{width:8.5rem;max-width:48vw;padding:.35rem .45rem;border:1px solid #34434e;border-radius:8px;background:#0d1419;color:var(--ink);text-align:right;font:inherit;font-size:.92rem}
+#tax{width:3.4rem;padding:.2rem .3rem;border:1px solid var(--ln);border-radius:6px;background:var(--sf);text-align:right}
 .pb{margin:1rem 0 0;padding:.7rem .85rem;background:var(--wb);color:var(--wn);border-radius:8px;font-size:.93rem}
 h2{font-size:1.05rem;margin:1.8rem 0 .4rem;font-weight:600}
 .o{background:var(--sf);border:1px solid var(--ln);border-radius:10px;margin:0 0 .7rem;overflow:hidden}
@@ -369,7 +369,6 @@ body{background:radial-gradient(ellipse at 50% -18%,#1b3032 0,transparent 46%),r
 <div><dt>Сумма</dt><dd id="gr"></dd></div>
 <div><dt>НДС <input id="tax" inputmode="decimal" aria-label="НДС в процентах"> %</dt><dd id="tv"></dd></div>
 <div><dt>Выдано</dt><dd id="pdv"></dd></div>
-<div><dt>Итог полученный</dt><dd><input id="receivedTotal" class="received-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Не указан" aria-label="Итог полученный за месяц"></dd></div>
 <div><dt>Осталось получить</dt><dd class="bl" id="rm"></dd></div>
 <div id="receivedExcessRow" hidden><dt>Получено сверх остатка</dt><dd id="receivedExcess"></dd></div>
 <div><dt>Заказ-нарядов</dt><dd id="cn"></dd></div>
@@ -504,10 +503,6 @@ const orderMonth=o=>o.month||String(o.d||'').slice(0,7);
 try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
 if(!S||!Array.isArray(S.orders)){S={tax:0,orders:[],pays:[]}}
 if(!Array.isArray(S.pays))S.pays=[];
-if(!Array.isArray(S.received))S.received=[];
-if(!S.receivedTotals||typeof S.receivedTotals!=='object'||Array.isArray(S.receivedTotals))S.receivedTotals={};
-const receivedForMonth=key=>Object.prototype.hasOwnProperty.call(S.receivedTotals,key)?Number(S.receivedTotals[key])||0:S.received.filter(p=>p.d.startsWith(key)).reduce((sum,p)=>sum+(Number(p.a)||0),0);
-const hasReceivedForMonth=key=>Object.prototype.hasOwnProperty.call(S.receivedTotals,key)||S.received.some(p=>p.d.startsWith(key));
 if(!Number.isFinite(Number(S.tax)))S.tax=0;else S.tax=Math.min(100,Math.max(0,Number(S.tax)));
 let savedSnapshot=JSON.stringify(S);
 const save=()=>{try{const next=JSON.stringify(S);localStorage.setItem(K,next);savedSnapshot=next;return true}catch(x){try{S=JSON.parse(savedSnapshot)}catch(y){};const m=$('xm');if(m)m.textContent='Не удалось сохранить данные. Последние сохранённые записи восстановлены в приложении. Освободите место и повторите попытку.';return false}};
@@ -546,8 +541,7 @@ function renderStats(){
     const gross=orders.reduce((sum,o)=>sum+o.i.reduce((v,i)=>v+(i.p==null?0:Number(i.p)*Number(i.r||0)/100),0),0);
     const net=gross*(1-(Number(S.tax)||0)/100);
     const paid=S.pays.filter(p=>p.d.startsWith(key)).reduce((sum,p)=>sum+(Number(p.a)||0),0);
-    const received=hasReceivedForMonth(key)?receivedForMonth(key):paid;
-    const finalAmount=received;
+    const finalAmount=paid;
     const date=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-1,1);
     return {key,net,received,finalAmount,label:date.toLocaleDateString('ru-RU',{month:'short'}).replace('.','')};
   });
@@ -595,8 +589,7 @@ function render(){
   const net=gross-tax;
   const remaining=Math.max(0,net-paid);
   $('pdv').textContent=f(paid);$('rm').textContent=f(remaining);
-  $('receivedTotal').value=hasReceivedForMonth(M)?String(receivedForMonth(M)):'';
-  const excess=Math.max(0,paid-net);
+    const excess=Math.max(0,paid-net);
   $('receivedExcessRow').hidden=excess<=0;
   $('receivedExcess').textContent=excess>0?f(excess):'';
   $('pays').innerHTML=ps.map(p=>`<div class="pyl"><span>${dt(p.d)}</span><span>${e(p.n||'Выплата')}</span><b>${f(p.a)}</b><button class="x" data-id="${e(p.id)}" aria-label="Удалить выплату">×</button></div>`).join('')||'<p class="em">Выплат пока нет.</p>';
@@ -679,14 +672,6 @@ $('sv').onclick=()=>{
 $('del').onclick=()=>{
   if(!delArmed){delArmed=true;$('del').textContent='Нажмите ещё раз, чтобы удалить';return}
   S.orders=S.orders.filter(x=>x.id!==cur);save();closeForm();render();
-};
-$('receivedTotal').onchange=()=>{
-  const value=$('receivedTotal').value.trim();
-  if(value===''){delete S.receivedTotals[M];save();renderStats();return}
-  const amount=Number(value);
-  if(!Number.isFinite(amount)||amount<0){$('receivedTotal').value=hasReceivedForMonth(M)?String(receivedForMonth(M)):'';return}
-  S.receivedTotals[M]=amount;
-  if(save())renderStats();
 };
 $('pad').onclick=()=>{
   const a=num($('pa').value),d=$('pd').value;
