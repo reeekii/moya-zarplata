@@ -1,5 +1,5 @@
-const C='zp-v65';
-const A=['./','index.html','./logo-icon.svg','./logo-full.svg','./rublyonych.svg'];
+const C='zp-v66';
+const A=['./','index.html','./logo-icon.svg','./logo-full.svg','./rublyonych.svg','./import-utils.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('zp-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
