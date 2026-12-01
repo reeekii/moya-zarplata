@@ -706,18 +706,17 @@ $('xl').onclick=async()=>{
     m.textContent=c==='declined'?'Сохранение отменено.':c==='host_unavailable'?'В этом приложении сохранить файл нельзя. Откройте страницу в браузере.':'Не удалось сохранить таблицу.';
   }
 };
-let arm=null;
 const mu=$('mu');
-const resetMenu=()=>{arm=null;$('cm').textContent='Очистить месяц';$('ca').textContent='Очистить всё'};
-const closeMenu=()=>{mu.hidden=true;$('mo').setAttribute('aria-expanded','false');resetMenu()};
-$('mo').onclick=()=>{if(mu.hidden){resetMenu();mu.hidden=false;$('mo').setAttribute('aria-expanded','true')}else closeMenu()};
+const closeMenu=()=>{mu.hidden=true;$('mo').setAttribute('aria-expanded','false')};
+$('mo').onclick=()=>{if(mu.hidden){mu.hidden=false;$('mo').setAttribute('aria-expanded','true')}else closeMenu()};
 document.addEventListener('click',ev=>{if(!mu.hidden&&!ev.target.closest('#mu')&&!ev.target.closest('#mo'))closeMenu()});
 $('cm').onclick=()=>{
+  if(!window.confirm('Вы действительно хотите очистить данные за выбранный месяц? Это действие нельзя отменить.'))return;
   S.orders=S.orders.filter(o=>orderMonth(o)!==M);S.pays=S.pays.filter(p=>!p.d.startsWith(M));S.received=S.received.filter(p=>!p.d.startsWith(M));delete S.receivedTotals[M];
   save();closeMenu();render();
 };
 $('ca').onclick=()=>{
-  if(arm!=='a'){resetMenu();arm='a';$('ca').textContent='Удалить все данные? Нажмите ещё раз';return}
+  if(!window.confirm('Вы действительно хотите удалить ВСЕ данные приложения? Заказ-наряды, выплаты, полученные суммы и настройки НДС будут удалены. Это действие нельзя отменить.'))return;
   S.orders=[];S.pays=[];S.received=[];S.receivedTotals={};S.tax=0;
   save();closeMenu();render();
 };
