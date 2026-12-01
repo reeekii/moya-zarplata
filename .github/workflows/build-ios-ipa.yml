@@ -1,0 +1,85 @@
+name: Build НАЧИСЛО IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-altstore]
+    paths:
+      - "index.html"
+      - "import-utils.js"
+      - "logo-icon.svg"
+      - "logo-full.svg"
+      - "rublyonych.svg"
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/build-ios-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare offline web bundle
+        run: |
+          mkdir -p www
+          cp index.html import-utils.js logo-icon.svg logo-full.svg rublyonych.svg www/
+          cp node_modules/xlsx/dist/xlsx.full.min.js www/
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("www/index.html")
+          s = p.read_text(encoding="utf-8")
+          s = s.replace(
+              "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+              "./xlsx.full.min.js"
+          )
+          p.write_text(s, encoding="utf-8")
+          PY
+
+      - name: Add iOS platform
+        run: npx cap add ios
+
+      - name: Sync Capacitor
+        run: npx cap sync ios
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA for AltStore
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          /usr/bin/zip -qry Nachislo.ipa Payload
+          test -s Nachislo.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nachislo-IPA
+          path: Nachislo.ipa
+          if-no-files-found: error
+          retention-days: 14
