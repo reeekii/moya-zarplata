@@ -29,7 +29,11 @@ jobs:
           fs.writeFileSync('/tmp/nachislo-inline.js', inline.join('\n;\n'));
           NODE
           node --check /tmp/nachislo-inline.js
+          node --check import-utils.js
           node --check sw.js
+
+      - name: Run Excel import regression tests
+        run: node --test tests/import-utils.test.cjs
 
       - name: Check DOM references and storage safety
         run: |
