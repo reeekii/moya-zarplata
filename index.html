@@ -109,6 +109,10 @@ li{border-color:#26333d}
 .ghost,.dg{background:#151e25;border-color:#2b3944;color:var(--ink)}
 .sheet{background:#0b0e12}
 .in input,.pf input{background:#111920;border-color:#2a3944;color:var(--ink);border-radius:10px}
+/* Единая толщина рамок полей формы */
+.in input:not(.prefix-new input),.number-field,.row .work-wrap{box-sizing:border-box;border-width:1px!important;border-style:solid!important;border-color:#2a3944!important}
+.in input[type="date"]{appearance:none;-webkit-appearance:none}
+.in input:focus,.number-field:focus-within,.row .work-wrap:focus-within{outline:none;border-color:#55a995!important;box-shadow:0 0 0 1px #55a99535}
 .row{border-color:#26333d}
 .row .x{color:#9ba8b5}
 .ch button{background:#141e24;border-color:#2c3b44;color:#c5d4dc}
