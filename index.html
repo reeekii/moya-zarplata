@@ -141,6 +141,16 @@ li{border-color:#26333d}
 .row .completion-inline input{width:100%;height:100%;min-width:0;padding:.35rem 1.15rem .65rem .35rem!important;text-align:right}
 .row .completion-inline:after{top:43%}
 .row .completion-caption{bottom:.16rem;font-size:.30rem;letter-spacing:-.02em;max-width:100%;white-space:nowrap;transform:translateX(-50%) scaleX(.82);transform-origin:center}
+/* Исправление структуры: поле работы и процент — отдельные соседние элементы сетки */
+.row{grid-template-columns:minmax(0,1fr) 4.4rem 2.75rem!important;align-items:stretch}
+.row .work-wrap{display:flex!important;grid-column:1!important;grid-row:1!important;width:100%;min-width:0;height:3.15rem;min-height:3.15rem;padding:0}
+.row .work-wrap .n{display:block!important;box-sizing:border-box;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:.4rem .6rem!important;border:0!important;border-width:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}
+.row .completion-inline{position:relative;display:flex!important;grid-column:2!important;grid-row:1!important;align-self:stretch;width:100%!important;min-width:0!important;height:3.15rem;min-height:3.15rem;margin:0;padding:0;border:1px solid #2a3944;border-radius:10px;background:#111920;overflow:hidden}
+.row .completion-inline input{display:block;box-sizing:border-box;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:.35rem 1.15rem .65rem .35rem!important;border:0!important;border-width:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;text-align:right}
+.row .completion-inline:after{top:43%!important}
+.row .completion-caption{left:50%;bottom:.16rem;font-size:.30rem;transform:translateX(-50%) scaleX(.82);white-space:nowrap}
+.in .number-field>input,.in .number-field>input:focus{border:0!important;border-top:0!important;border-right:0!important;border-bottom:0!important;border-left:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;-webkit-appearance:none;appearance:none}
+
 
 
 .row{border-color:#26333d}
@@ -639,7 +649,7 @@ function render(){
 function prices(){const p={};PRE.forEach(a=>p[a[0]]=a[1]);S.orders.forEach(o=>o.i.forEach(i=>{if(i.n&&i.p)p[i.n]=i.p}));return p}
 function addRow(it){
   const r=document.createElement('div');r.className='row';
-  r.innerHTML=`<span class="work-wrap"><input class="n" list="pl" placeholder="Работа" value="${e(it.n)}"><span class="completion-inline"><input class="q" inputmode="decimal" value="${it.q==null?100:it.q}" aria-label="Выполнение, процентов"><span class="completion-caption">процент выполненной работы</span></span></span><input class="p" inputmode="decimal" placeholder="Цена" value="${it.p==null?'':it.p}"><span class="rate-wrap"><input class="r" inputmode="decimal" value="${it.r==null?25:it.r}" aria-label="Процент заработка"></span><button class="x" type="button" aria-label="Убрать работу">×</button><span class="t"></span>`;
+  r.innerHTML=`<span class="work-wrap"><input class="n" list="pl" placeholder="Работа" value="${e(it.n)}"></span><span class="completion-inline"><input class="q" inputmode="decimal" value="${it.q==null?100:it.q}" aria-label="Выполнение, процентов"><span class="completion-caption">процент выполненной работы</span></span><input class="p" inputmode="decimal" placeholder="Цена" value="${it.p==null?'':it.p}"><span class="rate-wrap"><input class="r" inputmode="decimal" value="${it.r==null?25:it.r}" aria-label="Процент заработка"></span><button class="x" type="button" aria-label="Убрать работу">×</button><span class="t"></span>`;
   $('rows').appendChild(r);
 }
 function calc(){
