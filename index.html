@@ -125,8 +125,8 @@ li{border-color:#26333d}
 .row .completion-inline{align-self:stretch}
 .row .completion-inline:before{top:0;height:50%}
 .row .completion-inline:after{top:43%}
-.row .completion-inline:before{content:"процент выполненной работы";position:absolute;left:50%;top:auto;bottom:.12rem;width:max-content;max-width:none;transform:translateX(-50%);border:0;color:#91a1aa;opacity:.5;font-size:.34rem;line-height:1;letter-spacing:0;white-space:nowrap;pointer-events:none}
 .row .completion-inline input{height:100%;padding-bottom:.55rem!important}
+.row .completion-caption{position:absolute;left:50%;bottom:.12rem;transform:translateX(-50%);color:#91a1aa;opacity:.5;font-size:.34rem;line-height:1;letter-spacing:0;white-space:nowrap;pointer-events:none}
 
 .row{border-color:#26333d}
 .row .x{color:#9ba8b5}
@@ -624,7 +624,7 @@ function render(){
 function prices(){const p={};PRE.forEach(a=>p[a[0]]=a[1]);S.orders.forEach(o=>o.i.forEach(i=>{if(i.n&&i.p)p[i.n]=i.p}));return p}
 function addRow(it){
   const r=document.createElement('div');r.className='row';
-  r.innerHTML=`<span class="work-wrap"><input class="n" list="pl" placeholder="Работа" value="${e(it.n)}"><span class="completion-inline"><input class="q" inputmode="decimal" value="${it.q==null?100:it.q}" aria-label="Выполнение, процентов"></span></span><input class="p" inputmode="decimal" placeholder="Цена" value="${it.p==null?'':it.p}"><span class="rate-wrap"><input class="r" inputmode="decimal" value="${it.r==null?25:it.r}" aria-label="Процент заработка"></span><button class="x" type="button" aria-label="Убрать работу">×</button><span class="t"></span>`;
+  r.innerHTML=`<span class="work-wrap"><input class="n" list="pl" placeholder="Работа" value="${e(it.n)}"><span class="completion-inline"><input class="q" inputmode="decimal" value="${it.q==null?100:it.q}" aria-label="Выполнение, процентов"><span class="completion-caption">процент выполненной работы</span></span></span><input class="p" inputmode="decimal" placeholder="Цена" value="${it.p==null?'':it.p}"><span class="rate-wrap"><input class="r" inputmode="decimal" value="${it.r==null?25:it.r}" aria-label="Процент заработка"></span><button class="x" type="button" aria-label="Убрать работу">×</button><span class="t"></span>`;
   $('rows').appendChild(r);
 }
 function calc(){
