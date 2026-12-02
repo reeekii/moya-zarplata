@@ -890,10 +890,10 @@ async function sendReportExcel(data,status){
         orderPrice+=price*completion/100;orderEarned+=earned;
         rows.push([o.no||'',date,o.c||'',it.n||'Работа',it.p==null?'':price,completion,percent,earned]);
       });
-      rows.push(['','','','ИТОГО ПО ЗАКАЗ-НАРЯДУ',orderPrice,'',orderEarned],[]);
+      rows.push(['','','','ИТОГО ПО ЗАКАЗ-НАРЯДУ',orderPrice,'','',orderEarned],[]);
     });
     const totals=reportTotals(data);
-    const summary=[['Показатель','Сумма'],['Месяц',monthLabel],['Количество заказ-нарядов',data.orders.length],['Сумма цен работ',totals.base],['Заработок по процентам',totals.gross],['НДС, %',Number(data.tax)||0],['НДС, ₽',totals.tax],['Итого после НДС',totals.net]];
+    const summary=[['Показатель','Сумма'],['Месяц',monthLabel],['Количество заказ-нарядов',data.orders.length],['Стоимость выполненной части',totals.base],['Заработок по процентам',totals.gross],['НДС, %',Number(data.tax)||0],['НДС, ₽',totals.tax],['Итого после НДС',totals.net]];
     const wb=XLSX.utils.book_new();
     const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:14},{wch:24},{wch:34},{wch:14},{wch:14},{wch:19},{wch:18}];
     const sumWs=XLSX.utils.aoa_to_sheet(summary);sumWs['!cols']=[{wch:30},{wch:22}];
@@ -929,7 +929,7 @@ function renderSharedReport(data){
   const safeData=JSON.parse(JSON.stringify(data));
   view.innerHTML='<div class="report-top"><div><div class="report-brand"><img src="./logo-icon.svg" alt="">НАЧИСЛО · ОТЧЁТ</div><h1 style="font-size:1.45rem;margin:.45rem 0;text-transform:capitalize">'+e(monthLabel)+'</h1><div class="report-muted">Отдельная копия данных месяца</div></div></div>'+
     '<div class="report-note">Это отдельный отчёт. Изменения цен и процентов здесь не затрагивают исходные данные в приложении. После правок нажмите кнопку внизу и отправьте обновлённую ссылку обратно. Любой, у кого есть ссылка, сможет открыть этот отчёт.</div>'+
-    '<div id="reportOrders"></div><div class="report-card"><div class="report-total"><span>Сумма цен работ</span><strong id="reportBase">0 ₽</strong></div><div class="report-total"><span>Заработок по процентам</span><strong id="reportGross">0 ₽</strong></div><div class="report-total"><span>НДС · '+nf(safeData.tax)+'%</span><strong id="reportTax">0 ₽</strong></div><div class="report-total report-final"><strong>Итого после НДС</strong><strong id="reportNet">0 ₽</strong></div></div>'+
+    '<div id="reportOrders"></div><div class="report-card"><div class="report-total"><span>Стоимость выполненной части</span><strong id="reportBase">0 ₽</strong></div><div class="report-total"><span>Заработок по процентам</span><strong id="reportGross">0 ₽</strong></div><div class="report-total"><span>НДС · '+nf(safeData.tax)+'%</span><strong id="reportTax">0 ₽</strong></div><div class="report-total report-final"><strong>Итого после НДС</strong><strong id="reportNet">0 ₽</strong></div></div>'+
     '<button class="pri" id="reportCopy" type="button">Скопировать ссылку с изменениями</button><button class="ghost" id="reportExcel" type="button" style="width:100%;margin-top:.55rem">Скачать отчёт в Excel</button><p id="reportStatus" role="status"></p>';
   const list=$('reportOrders');
   if(!safeData.orders.length)list.innerHTML='<p class="report-muted">За этот месяц заказ-нарядов нет.</p>';
