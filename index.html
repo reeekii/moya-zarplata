@@ -665,7 +665,7 @@ $('sv').onclick=()=>{
   const previous=cur?S.orders.find(x=>x.id===cur):null;
   const enteredNo=$('no').value.trim();
   const selectedPrefix=prefixState.selected;
-  const o={id:cur||uid(),no:enteredNo?(selectedPrefix?selectedPrefix+' ':'')+enteredNo:'',d:$('d').value,month:previous&&previous.d===$('d').value?orderMonth(previous):$('d').value.slice(0,7),c:$('c').value.trim(),i:items};
+  const o={id:cur||uid(),no:enteredNo?(selectedPrefix?selectedPrefix+' ':'')+enteredNo:'',d:$('d').value,month:previous?orderMonth(previous):M,c:$('c').value.trim(),i:items};
   const k=S.orders.findIndex(x=>x.id===cur);
   if(k<0)S.orders.push(o);else S.orders[k]=o;
   if(!save()){render();return}M=orderMonth(o);closeForm();render();
