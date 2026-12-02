@@ -865,11 +865,13 @@ function validateBackup(j){
   if(!o||typeof o!=='object'||!validISODate(o.d)||!Array.isArray(o.i))throw new Error('Некорректный заказ-наряд');
   const items=o.i.map(i=>{
    if(!i||typeof i!=='object')throw new Error('Некорректная работа');
-   const p=i.p==null?null:Number(i.p),r=i.r==null?25:Number(i.r);
-   if((p!==null&&(!Number.isFinite(p)||p<0))||!Number.isFinite(r))throw new Error('Некорректная цена или процент');
-   return {...i,n:String(i.n==null?'':i.n),p,r};
+   const p=i.p==null?null:Number(i.p),q=i.q==null?100:Number(i.q),r=i.r==null?25:Number(i.r);
+   if((p!==null&&(!Number.isFinite(p)||p<0))||!Number.isFinite(q)||q<0||q>100||!Number.isFinite(r)||r<0||r>100)throw new Error('Некорректная цена или процент');
+   return {...i,n:String(i.n==null?'':i.n),p,q,r};
   });
-  return {...o,id:String(o.id||uid()),no:String(o.no||''),d:o.d,month:/^\d{4}-\d{2}$/.test(o.month||'')?o.month:o.d.slice(0,7),c:String(o.c||''),i:items};
+  const month=o.month==null?o.d.slice(0,7):String(o.month);
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error('Некорректный месяц заказ-наряда');
+  return {...o,id:String(o.id||uid()),no:String(o.no||''),d:o.d,month,c:String(o.c||''),i:items};
  });
  const rows=(list,type)=>(Array.isArray(list)?list:[]).map(p=>{
   if(!p||typeof p!=='object'||!validISODate(p.d))throw new Error('Некорректная запись: '+type);
