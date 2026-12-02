@@ -399,6 +399,20 @@ body{background:radial-gradient(ellipse at 50% -18%,#1b3032 0,transparent 46%),r
 .brand:before{content:"";position:absolute;z-index:-1;inset:-55% -8%;pointer-events:none;background:radial-gradient(ellipse at 22% 55%,#5bc6b02b 0,transparent 28%),radial-gradient(ellipse at 72% 45%,#46b99520 0,transparent 24%),repeating-linear-gradient(118deg,transparent 0 34px,#76d9bd0b 35px 36px,transparent 37px 70px);filter:blur(1px);animation:brandGlow 12s ease-in-out infinite alternate}
 .brand>*{position:relative;z-index:1}
 @keyframes brandGlow{0%{transform:translate3d(-1.5%,0,0) scale(1);opacity:.55}100%{transform:translate3d(1.5%,2%,0) scale(1.04);opacity:1}}
+
+/* Точечные правки формы по скриншотам */
+.in .number-field{gap:.55rem}
+.in .number-field .prefix-picker{align-self:stretch;display:flex;align-items:center;padding-right:.55rem;border-right:1px solid #40505b}
+.in .number-field>input,.in .number-field>input:focus{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important}
+.row .completion-inline,.row .rate-wrap{box-sizing:border-box;width:100%;height:3.15rem;min-height:3.15rem;border:1px solid #2a3944;border-radius:10px;background:#111920;overflow:hidden}
+.row .completion-inline{display:flex;align-items:center}
+.row .completion-inline input,.row .rate-wrap input{box-sizing:border-box;width:100%;height:100%;min-height:0;margin:0;padding:.4rem 1.25rem .4rem .45rem;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:0;text-align:right}
+.row .completion-inline:after,.row .rate-wrap:after{right:.45rem;top:50%!important;transform:translateY(-50%)}
+.row .completion-caption{display:none!important}
+.pf{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;width:100%}
+.pf input{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+.pf input[type="date"]{display:block;min-width:0;max-width:100%;width:100%;padding-left:.3rem;padding-right:.3rem;font-size:clamp(.72rem,3.8vw,1rem);-webkit-appearance:none;appearance:none}
+
 </style>
 </head>
 <body>
@@ -649,7 +663,7 @@ function render(){
 function prices(){const p={};PRE.forEach(a=>p[a[0]]=a[1]);S.orders.forEach(o=>o.i.forEach(i=>{if(i.n&&i.p)p[i.n]=i.p}));return p}
 function addRow(it){
   const r=document.createElement('div');r.className='row';
-  r.innerHTML=`<span class="work-wrap"><input class="n" list="pl" placeholder="Работа" value="${e(it.n)}"></span><span class="completion-inline"><input class="q" inputmode="decimal" value="${it.q==null?100:it.q}" aria-label="Выполнение, процентов"><span class="completion-caption">процент выполненной работы</span></span><input class="p" inputmode="decimal" placeholder="Цена" value="${it.p==null?'':it.p}"><span class="rate-wrap"><input class="r" inputmode="decimal" value="${it.r==null?25:it.r}" aria-label="Процент заработка"></span><button class="x" type="button" aria-label="Убрать работу">×</button><span class="t"></span>`;
+  r.innerHTML=`<span class="work-wrap"><input class="n" list="pl" placeholder="Работа" value="${e(it.n)}"></span><span class="completion-inline"><input class="q" inputmode="decimal" value="${it.q==null?100:it.q}" aria-label="Выполнение, процентов"></span><input class="p" inputmode="decimal" placeholder="Цена" value="${it.p==null?'':it.p}"><span class="rate-wrap"><input class="r" inputmode="decimal" value="${it.r==null?25:it.r}" aria-label="Процент заработка"></span><button class="x" type="button" aria-label="Убрать работу">×</button><span class="t"></span>`;
   $('rows').appendChild(r);
 }
 function calc(){
