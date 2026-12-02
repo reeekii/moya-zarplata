@@ -49,8 +49,8 @@ li.pn span,li.pn small,li.pn b{color:var(--wn)}
 label{display:block;margin:.7rem 0 0;color:var(--mu);font-size:.88rem}
 .in input{width:100%;min-height:2.75rem;margin-top:.2rem;padding:.4rem .6rem;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-.row{display:grid;grid-template-columns:1fr 4.4rem 2.75rem;gap:.4rem;padding:.7rem 0;border-bottom:1px solid var(--ln)}
-.number-field{display:flex;align-items:center;gap:.55rem;margin-top:.35rem;padding:0 .7rem;border:1px solid #2a3944;border-radius:10px;background:#111920}.number-field>input{flex:1;min-width:0;margin:0!important;padding-left:0!important;border:0!important;background:transparent!important;box-shadow:none!important}.prefix-picker{position:relative;flex:none}.number-prefix{border:0;background:transparent;color:#a6e6d8;font:inherit;font-weight:700;letter-spacing:.04em;padding:.55rem 0;cursor:pointer;white-space:nowrap}.prefix-menu{position:absolute;z-index:30;top:calc(100% + .45rem);left:0;width:min(14rem,70vw);padding:.45rem;border:1px solid #344650;border-radius:12px;background:#172129;box-shadow:0 12px 30px #0008}.prefix-option,.prefix-add{display:block;width:100%;padding:.65rem .7rem;border:0;border-radius:8px;background:transparent;color:#e5efec;text-align:left;font:inherit;cursor:pointer}.prefix-option.selected{background:#21423e;color:#a6f0dc}.prefix-add{margin-top:.25rem;border-top:1px solid #344650;color:#9be2d1}.prefix-new{display:flex;gap:.35rem;margin-top:.45rem}.prefix-new input{min-width:0;flex:1;width:0;margin:0;padding:.4rem;border:1px solid #344650;border-radius:7px;background:#0d1419;color:var(--ink)}.prefix-new button{border:1px solid #55c7af;border-radius:7px;background:#21423e;color:#a6f0dc;padding:0 .55rem}.row .n{grid-column:1/-1}.row .rate-wrap{position:relative;min-width:0}.row .rate-wrap input{width:100%;padding-right:1.25rem}.row .rate-wrap:after{content:"%";position:absolute;right:.55rem;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none;font-size:.9rem}.row .x{border:0;background:none;font-size:1.4rem;color:var(--mu);cursor:pointer}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 4.4rem 3.2rem 3.2rem 2.75rem;gap:.4rem;padding:.7rem 0;border-bottom:1px solid var(--ln)}
+.number-field{display:flex;align-items:center;gap:.55rem;margin-top:.35rem;padding:0 .7rem;border:1px solid #2a3944;border-radius:10px;background:#111920}.number-field>input{flex:1;min-width:0;margin:0!important;padding-left:0!important;border:0!important;background:transparent!important;box-shadow:none!important}.prefix-picker{position:relative;flex:none}.number-prefix{border:0;background:transparent;color:#a6e6d8;font:inherit;font-weight:700;letter-spacing:.04em;padding:.55rem 0;cursor:pointer;white-space:nowrap}.prefix-menu{position:absolute;z-index:30;top:calc(100% + .45rem);left:0;width:min(14rem,70vw);padding:.45rem;border:1px solid #344650;border-radius:12px;background:#172129;box-shadow:0 12px 30px #0008}.prefix-option,.prefix-add{display:block;width:100%;padding:.65rem .7rem;border:0;border-radius:8px;background:transparent;color:#e5efec;text-align:left;font:inherit;cursor:pointer}.prefix-option.selected{background:#21423e;color:#a6f0dc}.prefix-add{margin-top:.25rem;border-top:1px solid #344650;color:#9be2d1}.prefix-new{display:flex;gap:.35rem;margin-top:.45rem}.prefix-new input{min-width:0;flex:1;width:0;margin:0;padding:.4rem;border:1px solid #344650;border-radius:7px;background:#0d1419;color:var(--ink)}.prefix-new button{border:1px solid #55c7af;border-radius:7px;background:#21423e;color:#a6f0dc;padding:0 .55rem}.row .n{grid-column:1/-1}.row .rate-wrap,.row .completion-wrap{position:relative;min-width:0}.row .rate-wrap input,.row .completion-wrap input{width:100%;padding-right:1.25rem}.row .rate-wrap:after,.row .completion-wrap:after{content:"%";position:absolute;right:.55rem;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none;font-size:.9rem}.row .x{border:0;background:none;font-size:1.4rem;color:var(--mu);cursor:pointer}
 .row .t{grid-column:1/-1;font-size:.88rem;color:var(--mu)}
 .row input{margin:0}
 .ch{display:flex;flex-wrap:wrap;gap:.4rem;margin:.9rem 0}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.4rem 0 1rem}.tab{min-height:2.7rem;border:1px solid var(--ln);border-radius:9px;background:var(--sf);color:var(--mu);font:inherit}.tab.active{background:var(--ac);border-color:var(--ac);color:var(--af);font-weight:600}
@@ -185,7 +185,7 @@ details p{line-height:1.55}
 .report-brand{font-size:.8rem;letter-spacing:.16em;color:#9eb8b1;font-weight:700;display:flex;align-items:center;gap:.65rem}.report-brand img{width:30px;height:30px;flex:none;border-radius:8px}
 .report-card{margin:.8rem 0;padding:1rem;border:1px solid #2a3943;border-radius:14px;background:linear-gradient(145deg,#172129,#111920)}
 .report-order-title{font-weight:650;margin-bottom:.3rem}.report-muted{color:var(--mu);font-size:.84rem}
-.report-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,7rem) minmax(4rem,5.2rem);gap:.45rem;align-items:center;padding:.65rem 0;border-top:1px solid #293741}
+.report-line{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(3.7rem,5rem)) minmax(4rem,5.2rem);gap:.45rem;align-items:center;padding:.65rem 0;border-top:1px solid #293741}
 .report-line input{width:100%;min-width:0;height:2.55rem;padding:.3rem .4rem;border:1px solid #344650;border-radius:8px;background:#0d1419;color:var(--ink);font:inherit;text-align:right}
 .report-line .report-work{font-size:.9rem;overflow-wrap:anywhere}
 .report-labels{display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,7rem) minmax(4rem,5.2rem);gap:.45rem;color:var(--mu);font-size:.7rem;padding:.2rem 0}
@@ -579,8 +579,8 @@ function render(){
     let s=0;
     const li=o.i.map(i=>{
       if(i.p==null){pend++;return `<li class="pn"><span>${e(i.n)}</span><b>?</b><small>цена не указана</small></li>`}
-      const v=i.p*i.r/100;s+=v;
-      return `<li><span>${e(i.n)}</span><b>${f(v)}</b><small>${nf(i.p)} × ${i.r}%</small></li>`}).join('');
+      const completion=i.q==null?100:i.q,v=i.p*completion/100*i.r/100;s+=v;
+      return `<li><span>${e(i.n)}</span><b>${f(v)}</b><small>${nf(i.p)} × ${nf(completion)}% выполнения × ${i.r}%</small></li>`}).join('');
     gross+=s;
     return `<article class="o" data-id="${e(o.id)}"><button class="oh"><span class="car">${e(o.c||'Работа')}</span><span class="sm">${f(s)}</span><span class="mt"><span>${dt(o.d)}</span>${o.no?`<span>№ ${e(o.no)}</span>`:''}</span></button><ul>${li}</ul></article>`}).join('');
   const tax=gross*S.tax/100;
@@ -605,15 +605,15 @@ function render(){
 function prices(){const p={};PRE.forEach(a=>p[a[0]]=a[1]);S.orders.forEach(o=>o.i.forEach(i=>{if(i.n&&i.p)p[i.n]=i.p}));return p}
 function addRow(it){
   const r=document.createElement('div');r.className='row';
-  r.innerHTML=`<input class="n" list="pl" placeholder="Работа" value="${e(it.n)}"><input class="p" inputmode="decimal" placeholder="Цена (пусто = неизвестна)" value="${it.p==null?'':it.p}"><span class="rate-wrap"><input class="r" inputmode="decimal" value="${it.r}" aria-label="Процент"></span><button class="x" type="button" aria-label="Убрать работу">×</button><span class="t"></span>`;
+  r.innerHTML=`<input class="n" list="pl" placeholder="Работа" value="${e(it.n)}"><input class="p" inputmode="decimal" placeholder="Цена" value="${it.p==null?'':it.p}"><span class="completion-wrap"><input class="q" inputmode="decimal" value="${it.q==null?100:it.q}" aria-label="Выполнение, процентов"></span><span class="rate-wrap"><input class="r" inputmode="decimal" value="${it.r==null?25:it.r}" aria-label="Процент заработка"></span><button class="x" type="button" aria-label="Убрать работу">×</button><span class="t"></span>`;
   $('rows').appendChild(r);
 }
 function calc(){
   let s=0;
   [...$('rows').children].forEach(r=>{
-    const p=num(r.querySelector('.p').value),q=num(r.querySelector('.r').value),t=r.querySelector('.t');
+    const p=num(r.querySelector('.p').value),q=num(r.querySelector('.q').value),rate=num(r.querySelector('.r').value),t=r.querySelector('.t');
     if(p==null)t.textContent='Цена не указана, в сумму не войдёт';
-    else{const v=p*(q==null?25:q)/100;s+=v;t.textContent='Заработок: '+f(v)}
+    else{const completion=q==null?100:q,percent=rate==null?25:rate,v=p*completion/100*percent/100;s+=v;t.textContent='Выполнено: '+nf(completion)+'% · выполнено на '+f(p*completion/100)+' · заработок: '+f(v)}
   });
   $('tt').textContent='Заработок по заказу: '+f(s);
 }
@@ -622,7 +622,7 @@ function openForm(id){
   const o=id?S.orders.find(x=>x.id===id):{no:'',d:M===ym(new Date())?today():M+'-01',month:M,c:'',i:[]};
   $('st').textContent=id?'Редактировать заказ-наряд':'Новый заказ-наряд';
   const storedNo=String(o.no||'');const match=prefixState.items.find(x=>storedNo.startsWith(x+' '));if(match){setPrefix(match);$('no').value=storedNo.slice(match.length).trim()}else{$('no').value=storedNo;setPrefix(id?'':prefixState.selected)}closePrefixMenu();$('d').value=o.d;$('c').value=o.c;
-  $('rows').innerHTML='';(o.i.length?o.i:[{n:'',p:null,r:25}]).forEach(addRow);
+  $('rows').innerHTML='';(o.i.length?o.i:[{n:'',p:null,q:100,r:25}]).forEach(addRow);
   const pr=prices();$('pl').innerHTML=Object.keys(pr).map(k=>`<option value="${e(k)}">`).join('');
   $('chips').innerHTML=PRE.map(a=>`<button type="button" data-n="${e(a[0])}">${e(a[0])}</button>`).join('');
   $('del').hidden=!id;$('sh').hidden=false;$('sh').scrollTop=0;calc();
@@ -646,8 +646,8 @@ $('nx').onclick=()=>{const [y,m]=M.split('-');M=ym(new Date(+y,m,1));render()};
 $('add').onclick=()=>openForm(null);
 $('ls').onclick=ev=>{const a=ev.target.closest('.o');if(a)openForm(a.dataset.id)};
 $('tax').onchange=()=>{const v=num($('tax').value);S.tax=v==null||v<0?0:Math.min(v,100);save();render()};
-$('ar').onclick=()=>{addRow({n:'',p:null,r:25});calc();const l=$('rows').lastChild;l.scrollIntoView({block:'center'});l.querySelector('.n').focus()};
-$('chips').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const n=b.dataset.n;addRow({n,p:prices()[n],r:25});calc();$('rows').lastChild.scrollIntoView({block:'center'})};
+$('ar').onclick=()=>{addRow({n:'',p:null,q:100,r:25});calc();const l=$('rows').lastChild;l.scrollIntoView({block:'center'});l.querySelector('.n').focus()};
+$('chips').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const n=b.dataset.n;addRow({n,p:prices()[n],q:100,r:25});calc();$('rows').lastChild.scrollIntoView({block:'center'})};
 $('rows').oninput=calc;
 $('rows').onchange=ev=>{
   if(!ev.target.classList.contains('n'))return;
@@ -657,10 +657,11 @@ $('rows').onchange=ev=>{
 $('rows').onclick=ev=>{if(ev.target.classList.contains('x')){ev.target.parentNode.remove();calc()}};
 $('cl').onclick=closeForm;
 $('sv').onclick=()=>{
-  const items=[...$('rows').children].map(r=>({n:r.querySelector('.n').value.trim(),p:num(r.querySelector('.p').value),r:num(r.querySelector('.r').value)==null?25:num(r.querySelector('.r').value)})).filter(i=>i.n||i.p!=null);
+  const items=[...$('rows').children].map(r=>({n:r.querySelector('.n').value.trim(),p:num(r.querySelector('.p').value),q:num(r.querySelector('.q').value)==null?100:num(r.querySelector('.q').value),r:num(r.querySelector('.r').value)==null?25:num(r.querySelector('.r').value)})).filter(i=>i.n||i.p!=null);
   if(!$('d').value||!items.length){$('er').textContent='Укажите дату и хотя бы одну работу.';return}
   if(items.some(i=>i.p!==null&&i.p<0)){$('er').textContent='Цена не может быть отрицательной.';return}
-  if(items.some(i=>i.r<0)){$('er').textContent='Процент не может быть отрицательным.';return}
+  if(items.some(i=>i.r<0||i.r>100)){$('er').textContent='Процент заработка должен быть от 0 до 100.';return}
+  if(items.some(i=>i.q<0||i.q>100)){$('er').textContent='Выполнение должно быть от 0 до 100%.';return}
   const previous=cur?S.orders.find(x=>x.id===cur):null;
   const enteredNo=$('no').value.trim();
   const selectedPrefix=prefixState.selected;
@@ -687,12 +688,12 @@ $('pays').onclick=ev=>{
 $('xl').onclick=async()=>{
   const m=$('xm');m.textContent='';
   try{
-    const gr=k=>S.orders.filter(o=>orderMonth(o)===k).reduce((s,o)=>s+o.i.reduce((q,i)=>q+(i.p==null?0:i.p*i.r/100),0),0);
+    const gr=k=>S.orders.filter(o=>orderMonth(o)===k).reduce((s,o)=>s+o.i.reduce((q,i)=>q+(i.p==null?0:i.p*(i.q==null?100:i.q)/100*i.r/100),0),0);
     const ms=[...new Set(S.orders.map(o=>orderMonth(o)))].sort();
     const T=[['Месяц','Сумма','НДС']];
     ms.forEach(k=>{const a=gr(k),t=a*S.tax/100;T.push([k,a,t])});
-    const W=[['Месяц','Заказ-наряд','Дата','Авто','Работа','Цена','%','Заработок']];
-    [...S.orders].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>o.i.forEach(i=>W.push([orderMonth(o),o.no,o.d,o.c,i.n,i.p,i.r,i.p==null?null:i.p*i.r/100])));
+    const W=[['Месяц','Заказ-наряд','Дата','Авто','Работа','Цена','Выполнение, %','Моя доля, %','Заработок']];
+    [...S.orders].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>o.i.forEach(i=>W.push([orderMonth(o),o.no,o.d,o.c,i.n,i.p,i.q==null?100:i.q,i.r,i.p==null?null:i.p*(i.q==null?100:i.q)/100*i.r/100])));
     if(typeof XLSX==='undefined'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';await dl.save({filename:'Зарплата_'+today()+'.csv',data:'\ufeff'+[...T,[],...W].map(r=>r.map(q).join(';')).join('\r\n')});m.textContent='Таблица сохранена (CSV).';return}
     const wb=XLSX.utils.book_new();
     [['Итоги',T],['Работы',W]].forEach(([n,a])=>{const s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,s,n)});
@@ -859,7 +860,7 @@ function decodeReport(value){
 function reportSnapshot(){
   return {v:1,month:M,tax:Number(S.tax)||0,orders:S.orders.filter(o=>orderMonth(o)===M).map(o=>({
     no:String(o.no||''),d:o.d,c:String(o.c||''),
-    i:(Array.isArray(o.i)?o.i:[]).map(i=>({n:String(i.n||''),p:i.p==null?null:Number(i.p),r:i.r==null?25:Number(i.r)}))
+    i:(Array.isArray(o.i)?o.i:[]).map(i=>({n:String(i.n||''),p:i.p==null?null:Number(i.p),q:i.q==null?100:Number(i.q),r:i.r==null?25:Number(i.r)}))
   }))};
 }
 function reportLink(data){return location.href.split('#')[0]+'#report='+encodeReport(data)}
@@ -870,7 +871,7 @@ async function copyText(value){
 }
 function reportTotals(data){
   let gross=0,base=0;
-  data.orders.forEach(o=>o.i.forEach(i=>{const p=Number(i.p),r=Number(i.r);if(i.p!=null&&Number.isFinite(p)&&p>=0&&Number.isFinite(r)){base+=p;gross+=p*r/100}}));
+  data.orders.forEach(o=>o.i.forEach(i=>{const p=Number(i.p),q=Number(i.q==null?100:i.q),r=Number(i.r);if(i.p!=null&&Number.isFinite(p)&&p>=0&&Number.isFinite(q)&&q>=0&&q<=100&&Number.isFinite(r)){base+=p*q/100;gross+=p*q/100*r/100}}));
   const tax=gross*(Number(data.tax)||0)/100;return {base,gross,tax,net:gross-tax};
 }
 async function sendReportExcel(data,status){
@@ -880,21 +881,21 @@ async function sendReportExcel(data,status){
     if(!window.XLSX)throw new Error('xlsx_unavailable');
     const monthDate=new Date(data.month+'-01T00:00:00');
     const monthLabel=monthDate.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
-    const rows=[['Заказ-наряд','Дата','Автомобиль','Работа','Цена, ₽','Процент, %','Начисление, ₽']];
+    const rows=[['Заказ-наряд','Дата','Автомобиль','Работа','Цена, ₽','Выполнение, %','Процент заработка, %','Начисление, ₽']];
     data.orders.forEach(o=>{
       const date=/^\d{4}-\d{2}-\d{2}$/.test(o.d)?new Date(o.d+'T00:00:00').toLocaleDateString('ru-RU'):'';
       let orderPrice=0,orderEarned=0;
       o.i.forEach(it=>{
-        const price=it.p==null?0:Number(it.p),percent=Number(it.r)||0,earned=price*percent/100;
-        orderPrice+=price;orderEarned+=earned;
-        rows.push([o.no||'',date,o.c||'',it.n||'Работа',it.p==null?'':price,percent,earned]);
+        const price=it.p==null?0:Number(it.p),completion=Number(it.q==null?100:it.q),percent=Number(it.r)||0,earned=price*completion/100*percent/100;
+        orderPrice+=price*completion/100;orderEarned+=earned;
+        rows.push([o.no||'',date,o.c||'',it.n||'Работа',it.p==null?'':price,completion,percent,earned]);
       });
       rows.push(['','','','ИТОГО ПО ЗАКАЗ-НАРЯДУ',orderPrice,'',orderEarned],[]);
     });
     const totals=reportTotals(data);
     const summary=[['Показатель','Сумма'],['Месяц',monthLabel],['Количество заказ-нарядов',data.orders.length],['Сумма цен работ',totals.base],['Заработок по процентам',totals.gross],['НДС, %',Number(data.tax)||0],['НДС, ₽',totals.tax],['Итого после НДС',totals.net]];
     const wb=XLSX.utils.book_new();
-    const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:14},{wch:24},{wch:34},{wch:14},{wch:13},{wch:18}];
+    const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:14},{wch:24},{wch:34},{wch:14},{wch:14},{wch:19},{wch:18}];
     const sumWs=XLSX.utils.aoa_to_sheet(summary);sumWs['!cols']=[{wch:30},{wch:22}];
     XLSX.utils.book_append_sheet(wb,ws,'Заказ-наряды');XLSX.utils.book_append_sheet(wb,sumWs,'Итоги');
     const filename='Nachislo_'+data.month+'_report.xlsx';
@@ -914,8 +915,8 @@ function updateReportTotals(data){
   const t=reportTotals(data);$('reportBase').textContent=f(t.base);$('reportGross').textContent=f(t.gross);
   $('reportTax').textContent='− '+f(t.tax);$('reportNet').textContent=f(t.net);
   data.orders.forEach((order,index)=>{
-    const total=order.i.reduce((sum,item)=>sum+(item.p==null?0:Number(item.p)),0);
-    const earned=order.i.reduce((sum,item)=>sum+(item.p==null?0:Number(item.p)*Number(item.r||0)/100),0);
+    const total=order.i.reduce((sum,item)=>sum+(item.p==null?0:Number(item.p)*Number(item.q==null?100:item.q)/100),0);
+    const earned=order.i.reduce((sum,item)=>sum+(item.p==null?0:Number(item.p)*Number(item.q==null?100:item.q)/100*Number(item.r||0)/100),0);
     const target=$('reportOrderTotal_'+index),earnedTarget=$('reportOrderEarned_'+index);
     if(target)target.textContent=f(total);if(earnedTarget)earnedTarget.textContent=f(earned);
   });
@@ -935,15 +936,17 @@ function renderSharedReport(data){
   safeData.orders.forEach((o,orderIndex)=>{
     const card=document.createElement('article');card.className='report-card';
     const date=/^\d{4}-\d{2}-\d{2}$/.test(o.d)?new Date(o.d+'T00:00:00').toLocaleDateString('ru-RU'):'';
-    card.innerHTML='<div class="report-order-title">'+e(o.c||'Работа')+'</div><div class="report-muted">'+e(date)+(o.no?' · № '+e(o.no):'')+'</div><div class="report-labels"><span>Работа</span><span style="text-align:right">Цена, ₽</span><span style="text-align:right">Процент</span></div>';
+    card.innerHTML='<div class="report-order-title">'+e(o.c||'Работа')+'</div><div class="report-muted">'+e(date)+(o.no?' · № '+e(o.no):'')+'</div><div class="report-labels"><span>Работа</span><span style="text-align:right">Цена</span><span style="text-align:right">Выполнено</span><span style="text-align:right">Моя доля</span></div>';
     o.i.forEach(it=>{
       const row=document.createElement('div');row.className='report-line';
       const work=document.createElement('span');work.className='report-work';work.textContent=it.n||'Работа';
       const price=document.createElement('input');price.type='number';price.min='0';price.step='0.01';price.inputMode='decimal';price.placeholder='Цена';price.value=it.p==null?'':it.p;price.setAttribute('aria-label','Цена: '+(it.n||'работа'));
-      const percent=document.createElement('input');percent.type='number';percent.step='0.01';percent.inputMode='decimal';percent.value=it.r;percent.setAttribute('aria-label','Процент: '+(it.n||'работа'));
+      const completion=document.createElement('input');completion.type='number';completion.min='0';completion.max='100';completion.step='1';completion.inputMode='decimal';completion.value=it.q==null?100:it.q;completion.setAttribute('aria-label','Выполнение, процентов: '+(it.n||'работа'));
+      const percent=document.createElement('input');percent.type='number';percent.min='0';percent.max='100';percent.step='0.01';percent.inputMode='decimal';percent.value=it.r;percent.setAttribute('aria-label','Процент заработка: '+(it.n||'работа'));
       price.addEventListener('input',()=>{it.p=price.value.trim()===''?null:Number(price.value);updateReportTotals(safeData)});
+      completion.addEventListener('input',()=>{it.q=completion.value.trim()===''?0:Number(completion.value);updateReportTotals(safeData)});
       percent.addEventListener('input',()=>{it.r=percent.value.trim()===''?0:Number(percent.value);updateReportTotals(safeData)});
-      row.append(work,price,percent);card.appendChild(row);
+      row.append(work,price,completion,percent);card.appendChild(row);
     });
     const orderSummary=document.createElement('div');orderSummary.className='report-order-summary';
     const orderTotal=document.createElement('div');orderTotal.className='report-total report-final';
@@ -970,8 +973,8 @@ function initReportSharing(){
     try{
       const data=decodeReport(match[1]);
       if(data&&data.v===1&&/^\d{4}-\d{2}$/.test(data.month)&&Array.isArray(data.orders)&&Number.isFinite(Number(data.tax))&&data.tax>=0&&data.tax<=100&&data.orders.length<=500){
-        data.orders=data.orders.map(o=>({no:String(o.no||''),d:String(o.d||''),c:String(o.c||''),i:(Array.isArray(o.i)?o.i:[]).slice(0,200).map(i=>({n:String(i.n||''),p:i.p==null?null:Number(i.p),r:Number(i.r==null?25:i.r)}))}));
-        if(data.orders.some(o=>o.i.some(i=>(i.p!==null&&(!Number.isFinite(i.p)||i.p<0))||!Number.isFinite(i.r))))throw new Error('bad_data');
+        data.orders=data.orders.map(o=>({no:String(o.no||''),d:String(o.d||''),c:String(o.c||''),i:(Array.isArray(o.i)?o.i:[]).slice(0,200).map(i=>({n:String(i.n||''),p:i.p==null?null:Number(i.p),q:Number(i.q==null?100:i.q),r:Number(i.r==null?25:i.r)}))}));
+        if(data.orders.some(o=>o.i.some(i=>(i.p!==null&&(!Number.isFinite(i.p)||i.p<0))||!Number.isFinite(i.q)||i.q<0||i.q>100||!Number.isFinite(i.r)||i.r<0||i.r>100)))throw new Error('bad_data');
         renderSharedReport(data);return true;
       }
     }catch(x){}
