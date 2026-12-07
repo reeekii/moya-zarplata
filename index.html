@@ -529,6 +529,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#1b3032 0,transparent 46%),r
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="./import-utils.js"></script>
+<script src="./calculation-utils.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 function updateScrollDecor(){
@@ -594,7 +595,7 @@ function renderStats(){
   }
   const data=months.map(key=>{
     const orders=S.orders.filter(o=>orderMonth(o)===key);
-    const gross=orders.reduce((sum,o)=>sum+o.i.reduce((v,i)=>v+(i.p==null?0:Number(i.p)*Number(i.r||0)/100),0),0);
+    const gross=orders.reduce((sum,o)=>sum+o.i.reduce((v,i)=>v+(i.p==null?0:calculateEarnings(i.p,i.q,i.r)),0),0);
     const net=gross*(1-(Number(S.tax)||0)/100);
     const paid=S.pays.filter(p=>p.d.startsWith(key)).reduce((sum,p)=>sum+(Number(p.a)||0),0);
     const finalAmount=paid;
