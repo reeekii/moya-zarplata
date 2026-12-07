@@ -595,7 +595,7 @@ function renderStats(){
   }
   const data=months.map(key=>{
     const orders=S.orders.filter(o=>orderMonth(o)===key);
-    const gross=orders.reduce((sum,o)=>sum+o.i.reduce((v,i)=>v+(i.p==null?0:calculateEarnings(i.p,i.q,i.r)),0),0);
+    const gross=orders.reduce((sum,o)=>sum+o.i.reduce((v,i)=>v+(i.p==null?0:NachisloCalculations.calculateEarnings(i.p,i.q,i.r)),0),0);
     const net=gross*(1-(Number(S.tax)||0)/100);
     const paid=S.pays.filter(p=>p.d.startsWith(key)).reduce((sum,p)=>sum+(Number(p.a)||0),0);
     const finalAmount=paid;
