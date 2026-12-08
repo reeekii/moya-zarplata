@@ -33,7 +33,7 @@ jobs:
           node --check sw.js
 
       - name: Run Excel import regression tests
-        run: node --test tests/import-utils.test.cjs
+        run: node --test tests/*.test.cjs
 
       - name: Check DOM references and storage safety
         run: |
