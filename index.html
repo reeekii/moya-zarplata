@@ -116,7 +116,7 @@ li{border-color:#26333d}
 /* Компактные и ровные поля номера и даты на мобильных */
 .in,.in *{box-sizing:border-box}
 .in .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
-.in .g2>label{min-width:0}
+.in .g2>label,.in .g2>.number-group{min-width:0}.in .g2>.number-group{display:block;width:100%;max-width:100%;overflow:visible}
 .in .g2>label>input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;height:2.75rem;margin-top:.2rem;padding:.4rem .45rem;border:1px solid #2a3944;border-radius:10px;box-sizing:border-box;font-size:1rem}
 .in .number-field{width:100%;min-width:0;height:2.75rem;margin-top:.2rem;padding:0 .55rem;gap:.35rem;overflow:hidden}
 .in .number-field>input{width:0;min-width:0;height:100%;min-height:0!important;flex:1;padding:0 .1rem!important;border:0!important;border-radius:0!important;outline:0;box-shadow:none!important;background:transparent!important;font-size:1rem}
@@ -129,7 +129,7 @@ li{border-color:#26333d}
 .row .completion-caption{position:absolute;left:50%;bottom:.12rem;transform:translateX(-50%);color:#91a1aa;opacity:.5;font-size:.34rem;line-height:1;letter-spacing:0;white-space:nowrap;pointer-events:none}
 /* Финальная компоновка строки: работа и выполнение — два отдельных поля */
 .in .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;min-width:0;gap:.6rem}
-.in .g2>label{display:block;width:100%;min-width:0;max-width:100%;overflow:hidden}
+.in .g2>label{display:block;width:100%;min-width:0;max-width:100%;overflow:hidden}.in .g2>.number-group{display:block;width:100%;min-width:0;max-width:100%;overflow:visible}
 .in .g2>label>input[type="date"]{display:block;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:.3rem!important;padding-right:.3rem!important;font-size:clamp(.72rem,3.8vw,1rem)!important;-webkit-appearance:none;appearance:none}
 .row{grid-template-columns:minmax(0,1fr) 4.4rem 2.75rem}
 .row .work-wrap{grid-column:1!important;grid-row:1!important;min-width:0}
@@ -516,7 +516,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#1b3032 0,transparent 46%),r
 
 <div class="sheet" id="sh" hidden><div class="in">
 <h2 id="st">Заказ-наряд</h2>
-<div class="g2"><label>№ заказ-наряда<div class="number-field"><div class="prefix-picker"><button class="number-prefix" id="prefixToggle" type="button" aria-expanded="false">— ▾</button><div class="prefix-menu" id="prefixMenu" hidden><div id="prefixOptions"></div><button class="prefix-add" id="prefixAdd" type="button">＋ Добавить слово</button><div class="prefix-new" id="prefixNew" hidden><input id="prefixInput" maxlength="24" placeholder="Введите слово"><button id="prefixSave" type="button">Сохранить</button></div></div></div><input id="no" inputmode="text" placeholder="Номер"></div></label><label>Дата<input id="d" type="date"></label></div>
+<div class="g2"><div class="number-group"><label for="no">№ заказ-наряда</label><div class="number-field"><div class="prefix-picker"><button class="number-prefix" id="prefixToggle" type="button" aria-expanded="false">— ▾</button><div class="prefix-menu" id="prefixMenu" hidden><div id="prefixOptions"></div><button class="prefix-add" id="prefixAdd" type="button">＋ Добавить слово</button><div class="prefix-new" id="prefixNew" hidden><input id="prefixInput" maxlength="24" placeholder="Введите слово"><button id="prefixSave" type="button">Сохранить</button></div></div></div><input id="no" inputmode="text" placeholder="Номер"></div></div><label>Дата<input id="d" type="date"></label></div>
 <label>Авто (необязательно)<input id="c" placeholder="Например, Haval F7"></label>
 <h2>Работы</h2>
 <div id="rows"></div>
