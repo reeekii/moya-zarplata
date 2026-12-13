@@ -790,7 +790,9 @@ $('xf').onchange=async()=>{
       car:['автомобиль','авто','машина','маркаавтомобиля'],
       service:['услуга','работа','наименованиеуслуги','наименованиеработы','видработ'],
       price:['цена','стоимость','стоимостьуслуги','ценаработы','стоимостьработы'],
-      earned:['заработок','суммазаработка','начислено','квыплате','суммазаработы','оплатамастеру']
+      earned:['заработок','суммазаработка','начислено','квыплате','суммазаработы','оплатамастеру'],
+      completion:['выполнение','процентвыполнения','процентработы','готовность','выполнено'],
+      rate:['моядоля','процентзаработка','процентмастера','ставказаработка','процентмастера']
     };
     const norm=v=>String(v==null?'':v).toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
     const parseNum=NachisloImport.parseNumber;
@@ -838,9 +840,8 @@ $('xf').onchange=async()=>{
         const no=rowNo||carryNo;
         const car=rowCar||carryCar;
         if(!service||!date){skipped++;continue}
-        const expressionRate=parseRate(get('price'));
-        const percent=price!=null&&price>0&&earned!=null?earned/price*100:(expressionRate??25);
-        const item={n:service,p:price,r:percent};
+        const mapped=NachisloImport.mapWorkPercentages(get('price'),get('earned'),get('completion'),get('rate'));
+        const item={n:service,p:mapped.price,q:mapped.completion,r:mapped.rate};
         const key=[no.toLowerCase(),date,car.toLowerCase()].join('|');
         if(!grouped.has(key))grouped.set(key,{id:uid(),no,d:date,month:M,c:car,i:[]});
         grouped.get(key).i.push(item);rowsRead++;
@@ -856,7 +857,7 @@ $('xf').onchange=async()=>{
       if(!target){target={...incoming,i:[]};S.orders.push(target);existing.set(orderKey(target),target);ordersAdded++}
       else if(orderMonth(target)!==M){target.month=M;ordersMoved++}
       for(const item of incoming.i){
-        const duplicate=target.i.some(x=>String(x.n||'').trim().toLowerCase()===item.n.trim().toLowerCase()&&(x.p==null?null:Number(x.p))===(item.p==null?null:Number(item.p))&&Math.abs(Number(x.r??25)-Number(item.r??25))<0.001);
+        const duplicate=target.i.some(x=>String(x.n||'').trim().toLowerCase()===item.n.trim().toLowerCase()&&(x.p==null?null:Number(x.p))===(item.p==null?null:Number(item.p))&&Math.abs(Number(x.r??25)-Number(item.r??25))<0.001&&Math.abs(Number(x.q??100)-Number(item.q??100))<0.001);
         if(duplicate){duplicates++;continue}
         target.i.push(item);itemsAdded++;
       }
