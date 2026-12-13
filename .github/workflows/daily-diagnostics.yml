@@ -81,7 +81,7 @@ jobs:
               per_page: 100
             });
             const existing = issues.find(issue => issue.title === title);
-            const body = `Ежедневная диагностика НАЧИСЛО завершилась с ошибкой.\\n\\nЗапуск: ${runUrl}\\nВетка: ${context.ref}\\nКоммит: ${context.sha}`;
+            const body = `Ежедневная диагностика НАЧИСЛО завершилась с ошибкой.\n\nЗапуск: ${runUrl}\nВетка: ${context.ref}\nКоммит: ${context.sha}`;
             if (existing) {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
