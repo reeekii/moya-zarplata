@@ -26,10 +26,10 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
-          const inline = scripts.filter(m => !/\\bsrc\\s*=/.test(m[1])).map(m => m[2]);
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          const inline = scripts.filter(m => !/\bsrc\s*=/.test(m[1])).map(m => m[2]);
           if (!inline.length) throw new Error('Inline app script not found');
-          fs.writeFileSync('/tmp/nachislo-inline.js', inline.join('\\n;\\n'));
+          fs.writeFileSync('/tmp/nachislo-inline.js', inline.join('\n;\n'));
           NODE
           node --check /tmp/nachislo-inline.js
           node --check import-utils.js
