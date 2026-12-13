@@ -1,6 +1,6 @@
 (function(root){
   function validISODate(value){
-    if(typeof value!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
     const parts=value.split('-').map(Number),date=new Date(parts[0],parts[1]-1,parts[2]);
     return date.getFullYear()===parts[0]&&date.getMonth()===parts[1]-1&&date.getDate()===parts[2];
   }
@@ -18,7 +18,7 @@
         return {...item,n:String(item.n==null?'':item.n),p:price,q:completion,r:rate};
       });
       const month=order.month==null?order.d.slice(0,7):String(order.month);
-      if(!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error('Некорректный месяц заказ-наряда');
+      if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error('Некорректный месяц заказ-наряда');
       return {...order,id:String(order.id||makeId()),no:String(order.no||''),d:order.d,month,c:String(order.c||''),i:items};
     });
     const rows=(list,type)=>(Array.isArray(list)?list:[]).map(row=>{
