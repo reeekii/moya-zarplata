@@ -18,6 +18,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+
       - name: Check JavaScript syntax
         run: |
           node <<'NODE'
@@ -30,12 +33,14 @@ jobs:
           NODE
           node --check /tmp/nachislo-inline.js
           node --check import-utils.js
+          node --check calculation-utils.js
+          node --check backup-utils.js
           node --check sw.js
 
-      - name: Run Excel import regression tests
+      - name: Run all regression tests
         run: node --test tests/*.test.cjs
 
-      - name: Check DOM references and storage safety
+      - name: Check DOM references, storage compatibility and offline assets
         run: |
           node <<'NODE'
           const fs = require('node:fs');
@@ -47,5 +52,10 @@ jobs:
           if (duplicates.length) throw new Error('Duplicate HTML ids: ' + duplicates.join(', '));
           if (missing.length) throw new Error('Missing DOM ids: ' + missing.join(', '));
           if (!html.includes("const K='zp-v1'")) throw new Error('Storage key changed unexpectedly');
-          console.log('DOM ids and storage key checks passed');
+          for (const asset of ['calculation-utils.js','backup-utils.js','import-utils.js']) {
+            if (!html.includes('./' + asset)) throw new Error('Missing script reference: ' + asset);
+          }
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          if (!sw.includes("'./backup-utils.js'")) throw new Error('Backup utility is not precached');
+          console.log('DOM ids, storage key and offline asset checks passed');
           NODE

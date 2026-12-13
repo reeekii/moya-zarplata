@@ -22,7 +22,18 @@
     const coefficient=parseNumber(match[1]);
     return coefficient!==null&&coefficient>0&&coefficient<=1?coefficient*100:null;
   }
-  const api={parseNumber,parsePrice,parseRate};
+  function mapWorkPercentages(priceCell,earnedCell,completionCell,rateCell){
+    const price=parsePrice(priceCell);
+    let completion=parseNumber(completionCell);
+    if(completion==null)completion=parseRate(priceCell);
+    if(completion==null||completion<0||completion>100)completion=100;
+    let rate=parseNumber(rateCell);
+    const earned=parseNumber(earnedCell),completedPrice=price==null?0:price*completion/100;
+    if(rate==null&&earned!=null&&completedPrice>0)rate=earned/completedPrice*100;
+    if(rate==null||rate<0||rate>100)rate=25;
+    return {price,completion,rate};
+  }
+  const api={parseNumber,parsePrice,parseRate,mapWorkPercentages};
   root.NachisloImport=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

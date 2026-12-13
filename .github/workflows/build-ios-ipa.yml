@@ -3,13 +3,30 @@ name: Build НАЧИСЛО IPA
 on:
   workflow_dispatch:
   push:
-    branches: [ios-altstore]
+    branches: [main]
     paths:
       - "index.html"
       - "import-utils.js"
+      - "calculation-utils.js"
+      - "backup-utils.js"
       - "logo-icon.svg"
       - "logo-full.svg"
       - "rublyonych.svg"
+      - "excel-example.svg"
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/build-ios-ipa.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "import-utils.js"
+      - "calculation-utils.js"
+      - "backup-utils.js"
+      - "logo-icon.svg"
+      - "logo-full.svg"
+      - "rublyonych.svg"
+      - "excel-example.svg"
       - "package.json"
       - "capacitor.config.json"
       - ".github/workflows/build-ios-ipa.yml"
@@ -35,18 +52,22 @@ jobs:
       - name: Prepare offline web bundle
         run: |
           mkdir -p www
-          cp index.html import-utils.js logo-icon.svg logo-full.svg rublyonych.svg www/
+          cp index.html import-utils.js calculation-utils.js backup-utils.js logo-icon.svg logo-full.svg rublyonych.svg excel-example.svg www/
           cp node_modules/xlsx/dist/xlsx.full.min.js www/
           python3 - <<'PY'
           from pathlib import Path
           p = Path("www/index.html")
           s = p.read_text(encoding="utf-8")
-          s = s.replace(
-              "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
-              "./xlsx.full.min.js"
-          )
+          cdn = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"
+          if cdn not in s:
+              raise SystemExit("Expected SheetJS CDN reference was not found")
+          s = s.replace(cdn, "./xlsx.full.min.js")
           p.write_text(s, encoding="utf-8")
           PY
+          test -s www/index.html
+          test -s www/backup-utils.js
+          test -s www/calculation-utils.js
+          test -s www/xlsx.full.min.js
 
       - name: Add iOS platform
         run: npx cap add ios
@@ -56,8 +77,9 @@ jobs:
 
       - name: Build unsigned iOS app
         run: |
+          test -d ios/App/App.xcworkspace
           xcodebuild \
-            -project ios/App/App.xcodeproj \
+            -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
@@ -68,17 +90,17 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Package IPA for AltStore
+      - name: Package unsigned IPA
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
-          /usr/bin/zip -qry Nachislo.ipa Payload
-          test -s Nachislo.ipa
+          /usr/bin/zip -qry Nachislo-unsigned.ipa Payload
+          test -s Nachislo-unsigned.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Nachislo-IPA
-          path: Nachislo.ipa
+          name: Nachislo-unsigned-IPA
+          path: Nachislo-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
