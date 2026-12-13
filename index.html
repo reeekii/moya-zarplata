@@ -530,6 +530,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#1b3032 0,transparent 46%),r
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="./import-utils.js"></script>
 <script src="./calculation-utils.js"></script>
+<script src="./backup-utils.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 function updateScrollDecor(){
@@ -636,7 +637,7 @@ function render(){
     let s=0;
     const li=o.i.map(i=>{
       if(i.p==null){pend++;return `<li class="pn"><span>${e(i.n)}</span><b>?</b><small>цена не указана</small></li>`}
-      const completion=i.q==null?100:i.q,v=i.p*completion/100*i.r/100;s+=v;
+      const completion=i.q==null?100:i.q,v=NachisloCalculations.calculateEarnings(i.p,completion,i.r);s+=v;
       return `<li><span>${e(i.n)}</span><b>${f(v)}</b><small>${nf(i.p)} × ${nf(completion)}% выполнения × ${i.r}%</small></li>`}).join('');
     gross+=s;
     return `<article class="o" data-id="${e(o.id)}"><button class="oh"><span class="car">${e(o.c||'Работа')}</span><span class="sm">${f(s)}</span><span class="mt"><span>${dt(o.d)}</span>${o.no?`<span>№ ${e(o.no)}</span>`:''}</span></button><ul>${li}</ul></article>`}).join('');
@@ -745,12 +746,12 @@ $('pays').onclick=ev=>{
 $('xl').onclick=async()=>{
   const m=$('xm');m.textContent='';
   try{
-    const gr=k=>S.orders.filter(o=>orderMonth(o)===k).reduce((s,o)=>s+o.i.reduce((q,i)=>q+(i.p==null?0:i.p*(i.q==null?100:i.q)/100*i.r/100),0),0);
+    const gr=k=>NachisloCalculations.calculateReportTotals({tax:0,orders:S.orders.filter(o=>orderMonth(o)===k)}).gross;
     const ms=[...new Set(S.orders.map(o=>orderMonth(o)))].sort();
     const T=[['Месяц','Сумма','НДС']];
     ms.forEach(k=>{const a=gr(k),t=a*S.tax/100;T.push([k,a,t])});
     const W=[['Месяц','Заказ-наряд','Дата','Авто','Работа','Цена','Выполнение, %','Моя доля, %','Заработок']];
-    [...S.orders].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>o.i.forEach(i=>W.push([orderMonth(o),o.no,o.d,o.c,i.n,i.p,i.q==null?100:i.q,i.r,i.p==null?null:i.p*(i.q==null?100:i.q)/100*i.r/100])));
+    [...S.orders].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>o.i.forEach(i=>W.push([orderMonth(o),o.no,o.d,o.c,i.n,i.p,i.q==null?100:i.q,i.r,i.p==null?null:NachisloCalculations.calculateEarnings(i.p,i.q,i.r)])));
     if(typeof XLSX==='undefined'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';await dl.save({filename:'Зарплата_'+today()+'.csv',data:'\ufeff'+[...T,[],...W].map(r=>r.map(q).join(';')).join('\r\n')});m.textContent='Таблица сохранена (CSV).';return}
     const wb=XLSX.utils.book_new();
     [['Итоги',T],['Работы',W]].forEach(([n,a])=>{const s=XLSX.utils.aoa_to_sheet(a);s['!cols']=a[0].map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,s,n)});
@@ -867,33 +868,9 @@ $('xf').onchange=async()=>{
   }catch(err){status.textContent=err&&err.message?err.message:'Не удалось прочитать Excel-файл.'}
 };
 
-$('bk').onclick=()=>{dl.save({filename:'zarplata_'+today()+'.json',data:JSON.stringify(S)});$('xm').textContent='Копия сохранена.'};
+$('bk').onclick=async()=>{try{await dl.save({filename:'zarplata_'+today()+'.json',data:JSON.stringify(S)});$('xm').textContent='Копия данных подготовлена для сохранения.'}catch(err){$('xm').textContent='Не удалось подготовить копию данных.'}};
 $('rs').onclick=()=>$('rf').click();
-const validISODate=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const p=v.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]};
-function validateBackup(j){
- if(!j||typeof j!=='object'||!Array.isArray(j.orders))throw new Error('Неверная структура файла');
- const tax=j.tax==null?0:Number(j.tax);
- if(!Number.isFinite(tax)||tax<0||tax>100)throw new Error('Некорректное значение НДС');
- const orders=j.orders.map(o=>{
-  if(!o||typeof o!=='object'||!validISODate(o.d)||!Array.isArray(o.i))throw new Error('Некорректный заказ-наряд');
-  const items=o.i.map(i=>{
-   if(!i||typeof i!=='object')throw new Error('Некорректная работа');
-   const p=i.p==null?null:Number(i.p),q=i.q==null?100:Number(i.q),r=i.r==null?25:Number(i.r);
-   if((p!==null&&(!Number.isFinite(p)||p<0))||!Number.isFinite(q)||q<0||q>100||!Number.isFinite(r)||r<0||r>100)throw new Error('Некорректная цена или процент');
-   return {...i,n:String(i.n==null?'':i.n),p,q,r};
-  });
-  const month=o.month==null?o.d.slice(0,7):String(o.month);
-  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error('Некорректный месяц заказ-наряда');
-  return {...o,id:String(o.id||uid()),no:String(o.no||''),d:o.d,month,c:String(o.c||''),i:items};
- });
- const rows=(list,type)=>(Array.isArray(list)?list:[]).map(p=>{
-  if(!p||typeof p!=='object'||!validISODate(p.d))throw new Error('Некорректная запись: '+type);
-  const a=Number(p.a);
-  if(!Number.isFinite(a)||a<0)throw new Error('Некорректная сумма: '+type);
-  return {...p,id:String(p.id||uid()),d:p.d,a,n:String(p.n||'')};
- });
- return {...j,tax,orders,pays:rows(j.pays,'выплата'),received:rows(j.received,'полученная сумма')};
-}
+const validateBackup=j=>NachisloBackup.validateBackup(j,uid);
 $('rf').onchange=async()=>{
  const file=$('rf').files[0];if(!file)return;
  try{
@@ -928,11 +905,7 @@ async function copyText(value){
   const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();
   const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy_failed');
 }
-function reportTotals(data){
-  let gross=0,base=0;
-  data.orders.forEach(o=>o.i.forEach(i=>{const p=Number(i.p),q=Number(i.q==null?100:i.q),r=Number(i.r);if(i.p!=null&&Number.isFinite(p)&&p>=0&&Number.isFinite(q)&&q>=0&&q<=100&&Number.isFinite(r)){base+=p*q/100;gross+=p*q/100*r/100}}));
-  const tax=gross*(Number(data.tax)||0)/100;return {base,gross,tax,net:gross-tax};
-}
+function reportTotals(data){return NachisloCalculations.calculateReportTotals(data);}
 async function sendReportExcel(data,status){
   status.textContent='Готовлю Excel-файл…';
   try{
@@ -945,8 +918,8 @@ async function sendReportExcel(data,status){
       const date=/^\d{4}-\d{2}-\d{2}$/.test(o.d)?new Date(o.d+'T00:00:00').toLocaleDateString('ru-RU'):'';
       let orderPrice=0,orderEarned=0;
       o.i.forEach(it=>{
-        const price=it.p==null?0:Number(it.p),completion=Number(it.q==null?100:it.q),percent=Number(it.r)||0,earned=price*completion/100*percent/100;
-        orderPrice+=price*completion/100;orderEarned+=earned;
+        const price=it.p==null?0:Number(it.p),completion=Number(it.q==null?100:it.q),percent=Number(it.r)||0,earned=it.p==null?0:NachisloCalculations.calculateEarnings(price,completion,percent);
+        const itemTotals=NachisloCalculations.calculateOrderTotals([it]);orderPrice+=itemTotals.base;orderEarned+=earned;
         rows.push([o.no||'',date,o.c||'',it.n||'Работа',it.p==null?'':price,completion,percent,earned]);
       });
       rows.push(['','','','ИТОГО ПО ЗАКАЗ-НАРЯДУ',orderPrice,'','',orderEarned],[]);
@@ -974,8 +947,7 @@ function updateReportTotals(data){
   const t=reportTotals(data);$('reportBase').textContent=f(t.base);$('reportGross').textContent=f(t.gross);
   $('reportTax').textContent='− '+f(t.tax);$('reportNet').textContent=f(t.net);
   data.orders.forEach((order,index)=>{
-    const total=order.i.reduce((sum,item)=>sum+(item.p==null?0:Number(item.p)*Number(item.q==null?100:item.q)/100),0);
-    const earned=order.i.reduce((sum,item)=>sum+(item.p==null?0:Number(item.p)*Number(item.q==null?100:item.q)/100*Number(item.r||0)/100),0);
+    const orderTotals=NachisloCalculations.calculateOrderTotals(order.i),total=orderTotals.base,earned=orderTotals.gross;
     const target=$('reportOrderTotal_'+index),earnedTarget=$('reportOrderEarned_'+index);
     if(target)target.textContent=f(total);if(earnedTarget)earnedTarget.textContent=f(earned);
   });
