@@ -1,0 +1,64 @@
+
+name: Daily НАЧИСЛО diagnostics
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          const inline = scripts.filter(m => !/\\bsrc\\s*=/.test(m[1])).map(m => m[2]);
+          if (!inline.length) throw new Error('Inline app script not found');
+          fs.writeFileSync('/tmp/nachislo-inline.js', inline.join('\\n;\\n'));
+          NODE
+          node --check /tmp/nachislo-inline.js
+          node --check import-utils.js
+          node --check calculation-utils.js
+          node --check backup-utils.js
+          node --check sw.js
+
+      - name: Run regression tests
+        run: node --test tests/*.test.cjs
+
+      - name: Verify storage and offline dependencies
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          if (!html.includes("const K='zp-v1'")) throw new Error('Local data key changed');
+          for (const file of ['import-utils.js','calculation-utils.js','backup-utils.js']) {
+            if (!html.includes('./' + file)) throw new Error('Missing app dependency: ' + file);
+          }
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          for (const file of ['import-utils.js','calculation-utils.js','backup-utils.js']) {
+            if (!sw.includes("'./" + file + "'")) throw new Error('Offline cache missing: ' + file);
+          }
+          console.log('Daily diagnostics passed');
+          NODE
+
+      - name: Write summary
+        if: success()
+        run: |
+          echo "## НАЧИСЛО — диагностика пройдена" >> "$GITHUB_STEP_SUMMARY"
+          echo "JavaScript syntax, regression tests, local storage key and offline dependencies are valid." >> "$GITHUB_STEP_SUMMARY"
+          echo "Schedule: daily at 09:00 Perm time (04:00 UTC)." >> "$GITHUB_STEP_SUMMARY"
