@@ -747,9 +747,9 @@ $('xl').onclick=async()=>{
   const m=$('xm');m.textContent='';
   try{
     const gr=k=>NachisloCalculations.calculateReportTotals({tax:0,orders:S.orders.filter(o=>orderMonth(o)===k)}).gross;
-    const ms=[...new Set(S.orders.map(o=>orderMonth(o)))].sort();
-    const T=[['Месяц','Сумма','НДС']];
-    ms.forEach(k=>{const a=gr(k),t=a*S.tax/100;T.push([k,a,t])});
+    const ms=[...new Set([...S.orders.map(o=>orderMonth(o)),...S.pays.map(p=>p.d.slice(0,7))])].sort();
+    const T=[['Месяц','Сумма','НДС','Выдано','Осталось получить']];
+    ms.forEach(k=>{const a=gr(k),t=a*S.tax/100,paid=S.pays.filter(p=>p.d.startsWith(k)).reduce((sum,p)=>sum+(Number(p.a)||0),0);T.push([k,a,t,paid,Math.max(0,a-t-paid)])});
     const W=[['Месяц','Заказ-наряд','Дата','Авто','Работа','Цена','Выполнение, %','Моя доля, %','Заработок']];
     [...S.orders].sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>o.i.forEach(i=>W.push([orderMonth(o),o.no,o.d,o.c,i.n,i.p,i.q==null?100:i.q,i.r,i.p==null?null:NachisloCalculations.calculateEarnings(i.p,i.q,i.r)])));
     if(typeof XLSX==='undefined'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';await dl.save({filename:'Зарплата_'+today()+'.csv',data:'\ufeff'+[...T,[],...W].map(r=>r.map(q).join(';')).join('\r\n')});m.textContent='Таблица сохранена (CSV).';return}
@@ -895,7 +895,8 @@ function decodeReport(value){
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
 }
 function reportSnapshot(){
-  return {v:1,month:M,tax:Number(S.tax)||0,orders:S.orders.filter(o=>orderMonth(o)===M).map(o=>({
+  const paid=S.pays.filter(p=>p.d.startsWith(M)).reduce((sum,p)=>sum+(Number(p.a)||0),0);
+  return {v:1,month:M,tax:Number(S.tax)||0,paid,orders:S.orders.filter(o=>orderMonth(o)===M).map(o=>({
     no:String(o.no||''),d:o.d,c:String(o.c||''),
     i:(Array.isArray(o.i)?o.i:[]).map(i=>({n:String(i.n||''),p:i.p==null?null:Number(i.p),q:i.q==null?100:Number(i.q),r:i.r==null?25:Number(i.r)}))
   }))};
@@ -926,7 +927,9 @@ async function sendReportExcel(data,status){
       rows.push(['','','','ИТОГО ПО ЗАКАЗ-НАРЯДУ',orderPrice,'','',orderEarned],[]);
     });
     const totals=reportTotals(data);
-    const summary=[['Показатель','Сумма'],['Месяц',monthLabel],['Количество заказ-нарядов',data.orders.length],['Стоимость выполненной части',totals.base],['Заработок по процентам',totals.gross],['НДС, %',Number(data.tax)||0],['НДС, ₽',totals.tax],['Итого после НДС',totals.net]];
+    const paid=Math.max(0,Number(data.paid)||0),remaining=Math.max(0,totals.net-paid),excess=Math.max(0,paid-totals.net);
+    const summary=[['Показатель','Сумма'],['Месяц',monthLabel],['Количество заказ-нарядов',data.orders.length],['Стоимость выполненной части',totals.base],['Заработок по процентам',totals.gross],['НДС, %',Number(data.tax)||0],['НДС, ₽',totals.tax],['Итого после НДС',totals.net],['Выдано',paid],['Осталось получить',remaining]];
+    if(excess>0)summary.push(['Получено сверх остатка',excess]);
     const wb=XLSX.utils.book_new();
     const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:14},{wch:24},{wch:34},{wch:14},{wch:14},{wch:19},{wch:18}];
     const sumWs=XLSX.utils.aoa_to_sheet(summary);sumWs['!cols']=[{wch:30},{wch:22}];
@@ -1005,6 +1008,7 @@ function initReportSharing(){
     try{
       const data=decodeReport(match[1]);
       if(data&&data.v===1&&/^\d{4}-\d{2}$/.test(data.month)&&Array.isArray(data.orders)&&Number.isFinite(Number(data.tax))&&data.tax>=0&&data.tax<=100&&data.orders.length<=500){
+        data.paid=Number.isFinite(Number(data.paid))&&Number(data.paid)>=0?Number(data.paid):0;
         data.orders=data.orders.map(o=>({no:String(o.no||''),d:String(o.d||''),c:String(o.c||''),i:(Array.isArray(o.i)?o.i:[]).slice(0,200).map(i=>({n:String(i.n||''),p:i.p==null?null:Number(i.p),q:Number(i.q==null?100:i.q),r:Number(i.r==null?25:i.r)}))}));
         if(data.orders.some(o=>o.i.some(i=>(i.p!==null&&(!Number.isFinite(i.p)||i.p<0))||!Number.isFinite(i.q)||i.q<0||i.q>100||!Number.isFinite(i.r)||i.r<0||i.r>100)))throw new Error('bad_data');
         renderSharedReport(data);return true;
