@@ -32,3 +32,16 @@ test('does not silently accept malformed backup roots or rows',()=>{
  assert.throws(()=>validateBackup({orders:[],pays:[{d:'bad',a:1}]}),/выплата/);
  assert.throws(()=>validateBackup({orders:[],received:[{d:'2026-12-01',a:-1}]}),/сумма/);
 });
+
+test('rejects present payment fields unless they are arrays',()=>{
+ for(const malformed of [{},{value:5000},'5000',null,42]){
+  assert.throws(()=>validateBackup({orders:[],pays:malformed}),/список: выплата/);
+  assert.throws(()=>validateBackup({orders:[],received:malformed}),/список: полученная сумма/);
+ }
+});
+
+test('continues accepting legacy backups when payment fields are absent',()=>{
+ const data=validateBackup({orders:[]},ids());
+ assert.deepEqual(data.pays,[]);
+ assert.deepEqual(data.received,[]);
+});
