@@ -20,6 +20,15 @@ test('parses ordinary numeric and localized price values',()=>{
  assert.equal(parsePrice('12 500,50 ₽'),12500.5);
  assert.equal(parseNumber('1.250,50'),1250.5);
 });
+test('rejects text and malformed numeric cells instead of converting them to zero',()=>{
+ for(const value of ['нет данных','—','руб.','abc','1,2,3','12 рублей неизвестно'])assert.equal(parseNumber(value),null);
+ assert.equal(parsePrice('нет данных'),null);
+});
+test('parses percentages, negative values and accounting-style negatives',()=>{
+ assert.equal(parseNumber('50%'),50);
+ assert.equal(parseNumber('-125,50'),-125.5);
+ assert.equal(parseNumber('(1 250,50 ₽)'),-1250.5);
+});
 test('maps multiplier completion to work completion, not earnings rate',()=>{
  assert.deepEqual(mapWorkPercentages('10000*0,50=5 000',null,null,null),{price:10000,completion:50,rate:25});
 });
