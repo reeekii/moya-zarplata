@@ -4,10 +4,10 @@
     let text=String(value==null?'':value).trim();
     if(!text)return null;
     const negative=/^\(.*\)$/.test(text);
-    text=text.replace(/[\s\u00a0\u202f]/g,'').replace(/₽|руб\.?|р\.?/gi,'').replace(/[()]/g,'');
+    text=text.replace(/[\s\u00a0\u202f]/g,'').replace(/₽|руб\.?|р\.?|%/gi,'').replace(/[()]/g,'');
     if(text.includes(',')&&text.includes('.'))text=text.lastIndexOf(',')>text.lastIndexOf('.')?text.replace(/\./g,'').replace(',','.'):text.replace(/,/g,'');
     else text=text.replace(',','.');
-    text=text.replace(/[^0-9.-]/g,'');
+    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text))return null;
     const number=Number(text)*(negative?-1:1);
     return Number.isFinite(number)?number:null;
   }
