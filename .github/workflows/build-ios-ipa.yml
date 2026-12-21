@@ -2,34 +2,6 @@ name: Build НАЧИСЛО IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "index.html"
-      - "import-utils.js"
-      - "calculation-utils.js"
-      - "backup-utils.js"
-      - "logo-icon.svg"
-      - "logo-full.svg"
-      - "rublyonych.svg"
-      - "excel-example.svg"
-      - "package.json"
-      - "capacitor.config.json"
-      - ".github/workflows/build-ios-ipa.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "index.html"
-      - "import-utils.js"
-      - "calculation-utils.js"
-      - "backup-utils.js"
-      - "logo-icon.svg"
-      - "logo-full.svg"
-      - "rublyonych.svg"
-      - "excel-example.svg"
-      - "package.json"
-      - "capacitor.config.json"
-      - ".github/workflows/build-ios-ipa.yml"
 
 permissions:
   contents: read

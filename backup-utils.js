@@ -21,13 +21,17 @@
       if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error('Некорректный месяц заказ-наряда');
       return {...order,id:String(order.id||makeId()),no:String(order.no||''),d:order.d,month,c:String(order.c||''),i:items};
     });
-    const rows=(list,type)=>(Array.isArray(list)?list:[]).map(row=>{
-      if(!row||typeof row!=='object'||Array.isArray(row)||!validISODate(row.d))throw new Error('Некорректная запись: '+type);
-      const amount=Number(row.a);
-      if(!Number.isFinite(amount)||amount<0)throw new Error('Некорректная сумма: '+type);
-      return {...row,id:String(row.id||makeId()),d:row.d,a:amount,n:String(row.n||'')};
-    });
-    return {...input,tax,orders,pays:rows(input.pays,'выплата'),received:rows(input.received,'полученная сумма')};
+    const rows=(list,type,field)=>{
+      if(!Object.prototype.hasOwnProperty.call(input,field))return [];
+      if(!Array.isArray(list))throw new Error('Некорректный список: '+type);
+      return list.map(row=>{
+        if(!row||typeof row!=='object'||Array.isArray(row)||!validISODate(row.d))throw new Error('Некорректная запись: '+type);
+        const amount=Number(row.a);
+        if(!Number.isFinite(amount)||amount<0)throw new Error('Некорректная сумма: '+type);
+        return {...row,id:String(row.id||makeId()),d:row.d,a:amount,n:String(row.n||'')};
+      });
+    };
+    return {...input,tax,orders,pays:rows(input.pays,'выплата','pays'),received:rows(input.received,'полученная сумма','received')};
   }
   const api={validISODate,validateBackup};
   root.NachisloBackup=api;
