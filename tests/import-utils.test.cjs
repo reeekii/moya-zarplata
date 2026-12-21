@@ -41,3 +41,8 @@ test('derives earnings rate from earned amount after completion is applied',()=>
 test('defaults missing completion and rate without creating NaN values',()=>{
  assert.deepEqual(mapWorkPercentages('10000',null,null,null),{price:10000,completion:100,rate:25});
 });
+
+test('validates grouping and affix placement',()=>{
+ for(const value of ['1 2','1%2','1(2)','(-12)','12,34.56','1.2.3,4','12 ₽ ₽',true,[]])assert.equal(parseNumber(value),null);
+ for(const [value,expected] of [['1,250.50',1250.5],['1 250,50',1250.5],['0',0],['+12',12]])assert.equal(parseNumber(value),expected);
+});
