@@ -1,13 +1,20 @@
 (function(root){
   function parseNumber(value){
     if(typeof value==='number')return Number.isFinite(value)?value:null;
-    let text=String(value==null?'':value).trim();
+    if(typeof value!=='string')return null;
+    let text=value.trim();
     if(!text)return null;
-    const negative=/^\(.*\)$/.test(text);
-    text=text.replace(/[\s\u00a0\u202f]/g,'').replace(/₽|руб\.?|р\.?|%/gi,'').replace(/[()]/g,'');
-    if(text.includes(',')&&text.includes('.'))text=text.lastIndexOf(',')>text.lastIndexOf('.')?text.replace(/\./g,'').replace(',','.'):text.replace(/,/g,'');
-    else text=text.replace(',','.');
-    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text))return null;
+    const negative=text.startsWith('(')&&text.endsWith(')');
+    if(negative)text=text.slice(1,-1).trim();
+    text=text.replace(/\s*(?:₽|руб\.?|р\.?|%)$/i,'').trim();
+    if(negative&&/^[+-]/.test(text))return null;
+    const sign=/^[+-]/.test(text)?text[0]:'';
+    if(sign)text=text.slice(1);
+    if(/^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(text))text=text.replace(/[ \u00a0\u202f]/g,'');
+    else if(/^\d{1,3}(?:\.\d{3})+,\d+$/.test(text))text=text.replace(/\./g,'');
+    else if(/^\d{1,3}(?:,\d{3})+\.\d+$/.test(text))text=text.replace(/,/g,'');
+    if(!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text))return null;
+    text=sign+text.replace(',','.');
     const number=Number(text)*(negative?-1:1);
     return Number.isFinite(number)?number:null;
   }
